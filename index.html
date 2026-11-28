@@ -212,7 +212,7 @@ async function renderSlots(){
   <div>
     <div class="mealtype">${m}</div>
     <div class="meal-info-row ${photo?'':'no-photo'}">
-      ${photo?`<img class="meal-photo" data-recipe-photo="${currentId}" src="${esc(photo)}" alt="" style="cursor:pointer">`:''}
+      ${photo?`<img class="meal-photo" src="${esc(photo)}" alt="" style="cursor:pointer" onclick="editRecipe('${currentId}')">`:''}
       <div class="meal-info-text">
         <div class="muted small">${esc(item?.recipes?.name||'Не выбрано')}</div>
         ${ingredients.length?`
@@ -243,13 +243,6 @@ async function renderSlots(){
 
  document.querySelectorAll('[data-save-slot]').forEach(b=>{
     b.onclick=()=>saveSlot(b.dataset.saveSlot);
-  });
-
-  document.querySelectorAll('[data-recipe-photo]').forEach(img=>{
-    img.onclick=()=>{
-      const recipe=recipes.find(r=>r.id===img.dataset.recipePhoto);
-      if(recipe) openForm(recipe);
-    };
   });
 }
 
