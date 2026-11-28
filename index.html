@@ -76,7 +76,27 @@ async function loadRecipes(){const {data,error}=await sb.from('recipes').select(
 async function loadPlan(){let {data,error}=await sb.from('meal_plans').select('*').eq('user_id',user.id).eq('start_date',weekStart).maybeSingle();if(error)throw error;if(!data){const ins=await sb.from('meal_plans').insert({user_id:user.id,title:'Моё меню',start_date:weekStart}).select().single();if(ins.error)throw ins.error;data=ins.data}plan=data;const q=await sb.from('meal_plan_items').select('*, recipes(*)').eq('meal_plan_id',plan.id);if(q.error)throw q.error;planItems=q.data||[];$('weekLabel').textContent=new Date(weekStart+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}
 $('newWeekBtn').onclick=async()=>{weekStart=mondayOf(new Date(Date.now()+7*86400000));await loadPlan();renderDays();renderSlots();renderShopping()};
 function renderDays(){$('daybar').innerHTML=days.map((d,i)=>`<button class="${i===selectedDay?'active':''}" data-day="${i}">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i]}</button>`).join('');document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{selectedDay=+b.dataset.day;renderDays();renderSlots()})}
-function renderSlots(){$('dayTitle').textContent=days[selectedDay];$('daySlots').innerHTML=meals.map((m)=>{const item=planItems.find(x=>x.day_date===dateAt(selectedDay)&&x.meal_type===m);return `<div class="mealrow"><div><div class="mealtype">${m}</div><div class="muted small">${item?.recipes?.name||'Не выбрано'}</div></div><select data-slot="${m}"><option value="">— Выбрать рецепт —</option>${recipes.map(r=>`<option value="${r.id}" ${item?.recipe_id===r.id?'selected':''}>${esc(r.name)}</option>`).join('')}</select><button class="button-secondary" data-save-slot="${m}">Сохранить</button></div>`}).join('');document.querySelectorAll('[data-save-slot]').forEach(b=>b.onclick=()=>saveSlot(b.dataset.saveSlot));}
+
+function renderSlots(){
+  $('dayTitle').textContent=days[selectedDay];
+  $('daySlots').innerHTML=meals.map((m)=>{
+    const item=planItems.find(x=>x.day_date===dateAt(selectedDay)&&x.meal_type===m);
+    const photo=item?.recipes?.photo_url;
+    return `<div class="mealrow">
+      <div>
+        <div class="mealtype">${m}</div>
+        ${photo?`<img src="${esc(photo)}" alt="" style="width:76px;height:76px;object-fit:cover;border-radius:12px;margin:6px 0">`:''}
+        <div class="muted small">${esc(item?.recipes?.name||'Не выбрано')}</div>
+      </div>
+      <select data-slot="${m}">
+        <option value="">— Выбрать рецепт —</option>
+        ${recipes.map(r=>`<option value="${r.id}" ${item?.recipe_id===r.id?'selected':''}>${esc(r.name)}</option>`).join('')}
+      </select>
+      <button class="button-secondary" data-save-slot="${m}">Сохранить</button>
+    </div>`;
+  }).join('');
+  document.querySelectorAll('[data-save-slot]').forEach(b=>b.onclick=()=>saveSlot(b.dataset.saveSlot));
+}
 async function saveSlot(meal){const recipeId=document.querySelector(`[data-slot="${meal}"]`).value;const old=planItems.find(x=>x.day_date===dateAt(selectedDay)&&x.meal_type===meal);if(!recipeId&&old){const {error}=await sb.from('meal_plan_items').delete().eq('id',old.id);if(error){msg('menuMessage',error.message,'error');return}}else if(recipeId&&old){const {error}=await sb.from('meal_plan_items').update({recipe_id:recipeId}).eq('id',old.id);if(error){msg('menuMessage',error.message,'error');return}}else if(recipeId){const {error}=await sb.from('meal_plan_items').insert({meal_plan_id:plan.id,recipe_id:recipeId,day_date:dateAt(selectedDay),meal_type:meal});if(error){msg('menuMessage',error.message,'error');return}}await loadPlan();renderSlots();renderShopping();msg('menuMessage','Сохранено в облаке.','success')}
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderRecipes(){$('recipeList').innerHTML=recipes.map(r=>`<article class="recipe-card">${r.photo_url?`<img src="${r.photo_url}" alt="">`:''}<h3>${esc(r.name)}</h3><div class="muted">${esc(r.category||'Рецепт')} · ${Number(r.calories||0)} ккал</div><p class="small">${esc(r.description||'')}</p><div class="actions"><button class="button-secondary" data-edit="${r.id}">Изменить</button><button class="button-danger" data-delete="${r.id}">Удалить</button></div></article>`).join('')||'<p class="muted">Пока рецептов нет. Можно перенести исходное меню или добавить первый рецепт.</p>';document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editRecipe(b.dataset.edit));document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteRecipe(b.dataset.delete))}
