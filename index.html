@@ -212,7 +212,7 @@ async function renderSlots(){
   <div>
     <div class="mealtype">${m}</div>
     <div class="meal-info-row ${photo?'':'no-photo'}">
-      ${photo?`<img class="meal-photo" src="${esc(photo)}" alt="" style="cursor:pointer" onclick="editRecipe('${currentId}')">`:''}
+      ${photo?`<img class="meal-photo" src="${esc(photo)}" alt="" style="cursor:pointer" onclick="alert('Нажатие работает')">`:''}
       <div class="meal-info-text">
         <div class="muted small">${esc(item?.recipes?.name||'Не выбрано')}</div>
         ${ingredients.length?`
