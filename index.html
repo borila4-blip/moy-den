@@ -323,8 +323,40 @@ $('autoPhotosBtn').onclick=async()=>{
 };
  function renderRecipes(){$('recipeList').innerHTML=recipes.map(r=>`<article class="recipe-card">${r.photo_url?`<img src="${r.photo_url}" alt="">`:''}<h3>${esc(r.name)}</h3><div class="muted">${esc(r.category||'Рецепт')} · ${Number(r.calories||0)} ккал</div><p class="small">${esc(r.description||'')}</p><div class="actions"><button class="button-secondary" data-edit="${r.id}">Изменить</button><button class="button-danger" data-delete="${r.id}">Удалить</button></div></article>`).join('')||'<p class="muted">Пока рецептов нет. Можно перенести исходное меню или добавить первый рецепт.</p>';document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editRecipe(b.dataset.edit));document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteRecipe(b.dataset.delete))}
 $('addRecipeBtn').onclick=()=>openForm();$('cancelRecipeBtn').onclick=()=>{$('recipeForm').classList.add('hidden')};
-function openForm(r=null){editing=!!r;$('recipeForm').classList.remove('hidden');$('formTitle').textContent=r?'Изменить рецепт':'Новый рецепт';$('recipeId').value=r?.id||'';$('rName').value=r?.name||'';$('rCategory').value=r?.category||'Завтрак';$('rDescription').value=r?.description||'';$('rInstructions').value=r?.instructions||'';$('rServings').value=r?.servings||1;for(const k of ['Calories','Protein','Fat','Carbs','Fiber'])$('r'+k).value=r?.[k.toLowerCase()]??'';$('rPhoto').value='';$('rIngredients').value='';msg('recipeFormMessage','');if(r)loadIngredients(r.id);
-if(r) $('recipeForm').scrollIntoView({behavior:'smooth',block:'start'});
+function openForm(r=null){
+  document.querySelectorAll('.tab').forEach(b=>{
+    b.classList.toggle('active',b.dataset.tab==='recipes');
+  });
+
+  document.querySelectorAll('.panel').forEach(p=>{
+    p.classList.toggle('active',p.id==='recipes');
+  });
+
+  editing=!!r;
+  $('recipeForm').classList.remove('hidden');
+  $('formTitle').textContent=r?'Изменить рецепт':'Новый рецепт';
+  $('recipeId').value=r?.id||'';
+  $('rName').value=r?.name||'';
+  $('rCategory').value=r?.category||'Завтрак';
+  $('rDescription').value=r?.description||'';
+  $('rInstructions').value=r?.instructions||'';
+  $('rServings').value=r?.servings||1;
+
+  for(const k of ['Calories','Protein','Fat','Carbs','Fiber']){
+    $('r'+k).value=r?.[k.toLowerCase()]??'';
+  }
+
+  $('rPhoto').value='';
+  $('rIngredients').value='';
+  msg('recipeFormMessage','');
+
+  if(r) loadIngredients(r.id);
+
+  $('recipeForm').scrollIntoView({
+    behavior:'smooth',
+    block:'start'
+  });
+}if(r) $('recipeForm').scrollIntoView({behavior:'smooth',block:'start'});
 }
 async function loadIngredients(id){
   const {data,error}=await sb.from('recipe_ingredients')
