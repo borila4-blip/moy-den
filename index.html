@@ -209,23 +209,26 @@ async function renderSlots(){
     }).join('');
 
     return `<div class="mealrow">
-      <div>
-        <div class="mealtype">${m}</div>
-        ${photo?`<img src="${esc(photo)}" alt="" style="width:76px;height:76px;object-fit:cover;border-radius:12px;margin:6px 0">`:''}
+  <div>
+    <div class="mealtype">${m}</div>
+    <div class="meal-info-row ${photo?'':'no-photo'}">
+      ${photo?`<img class="meal-photo" src="${esc(photo)}" alt="">`:''}
+      <div class="meal-info-text">
         <div class="muted small">${esc(item?.recipes?.name||'Не выбрано')}</div>
         ${ingredients.length?`
-          <ul style="margin:7px 0 0;padding-left:17px;font-size:12px;color:var(--muted)">
+          <ul class="meal-ingredients">
             ${ingredients.map(x=>`<li>${esc(x)}</li>`).join('')}
           </ul>
         `:''}
       </div>
-      <select data-slot="${m}">
-        <option value="">— Выбрать рецепт —</option>
-        ${options}
-      </select>
-      <button class="button-secondary save-small" data-save-slot="${m}" title="Сохранить">✓</button>
-    </div>`;
-  }).join('');
+    </div>
+  </div>
+  <select data-slot="${m}">
+    <option value="">— Выбрать рецепт —</option>
+    ${options}
+  </select>
+  <button class="button-secondary save-small" data-save-slot="${m}" title="Сохранить">✓</button>
+</div>`;
 
   document.querySelectorAll('[data-slot]').forEach(select=>{
     select.onchange=()=>{
