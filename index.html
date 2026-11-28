@@ -79,15 +79,53 @@ function renderDays(){$('daybar').innerHTML=days.map((d,i)=>`<button class="${i=
 
 
 
-function renderSlots(){
+
+async function renderSlots(){
   $('dayTitle').textContent=days[selectedDay];
 
   const categoryOrder=['Завтрак','Обед','Ужин','Перекус','Другое'];
 
-  $('daySlots').innerHTML=meals.map((m)=>{
+  const recipeIds=[...new Set(planItems.map(x=>x.recipe_id))];
+  let ingredientsByRecipe={};
+
+  if(recipeIds.length){
+    const {data,error}=await sb.from('recipe_ingredients')
+      .select('*')
+      .in('recipe_id',recipeIds)
+      .order('sort_order');
+
+    if(error){
+      console.error('Ошибка загрузки ингредиентов:',error);
+    }else{
+      for(const ing of data||[]){
+        if(!ingredientsByRecipe[ing.recipe_id]){
+          ingredientsByRecipe[ing.recipe_id]=[];
+        }
+
+        let name=ing.name.trim();
+        let amount=Number(ing.amount);
+        let unit=ing.unit||'';
+
+        const match=name.match(/^(.+?)\s+(\d+(?:[.,]\d+)?)\s*(шт\.?|гр?\.?|кг|мл|л)$/i);
+
+        if(match){
+          name=match[1].trim();
+          if(!(amount>0)) amount=Number(match[2].replace(',','.'));
+          if(!unit||unit==='по рецепту') unit=match[3].replace(/\.$/,'');
+        }
+
+        ingredientsByRecipe[ing.recipe_id].push(
+          amount>0 ? `${name} — ${amount} ${unit}` : name
+        );
+      }
+    }
+  }
+
+  $('daySlots').innerHTML=meals.map(m=>{
     const item=planItems.find(x=>x.day_date===dateAt(selectedDay)&&x.meal_type===m);
     const photo=item?.recipes?.photo_url;
     const currentId=item?.recipe_id||'';
+    const ingredients=ingredientsByRecipe[currentId]||[];
 
     const options=categoryOrder.map(category=>{
       const list=recipes.filter(r=>(r.category||'Другое')===category);
@@ -102,8 +140,13 @@ function renderSlots(){
         <div class="mealtype">${m}</div>
         ${photo?`<img src="${esc(photo)}" alt="" style="width:76px;height:76px;object-fit:cover;border-radius:12px;margin:6px 0">`:''}
         <div class="muted small">${esc(item?.recipes?.name||'Не выбрано')}</div>
+        ${ingredients.length?`
+          <ul style="margin:7px 0 0;padding-left:17px;font-size:12px;color:var(--muted)">
+            ${ingredients.map(x=>`<li>${esc(x)}</li>`).join('')}
+          </ul>
+        `:''}
       </div>
-      <select data-slot="${m}" data-original="${currentId}">
+      <select data-slot="${m}">
         <option value="">— Выбрать рецепт —</option>
         ${options}
       </select>
@@ -114,7 +157,10 @@ function renderSlots(){
   document.querySelectorAll('[data-slot]').forEach(select=>{
     select.onchange=()=>{
       const button=document.querySelector(`[data-save-slot="${select.dataset.slot}"]`);
-      button.classList.toggle('is-dirty',select.value!==select.dataset.original);
+      button.classList.toggle(
+        'is-dirty',
+        select.value!==planItems.find(x=>x.day_date===dateAt(selectedDay)&&x.meal_type===select.dataset.slot)?.recipe_id
+      );
     };
   });
 
@@ -122,6 +168,7 @@ function renderSlots(){
     b.onclick=()=>saveSlot(b.dataset.saveSlot);
   });
 }
+
 
 
 
