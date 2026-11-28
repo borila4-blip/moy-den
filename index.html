@@ -78,13 +78,24 @@ $('newWeekBtn').onclick=async()=>{weekStart=mondayOf(new Date(Date.now()+7*86400
 function renderDays(){$('daybar').innerHTML=days.map((d,i)=>`<button class="${i===selectedDay?'active':''}" data-day="${i}">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i]}</button>`).join('');document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{selectedDay=+b.dataset.day;renderDays();renderSlots()})}
 
 
+
 function renderSlots(){
   $('dayTitle').textContent=days[selectedDay];
+
+  const categoryOrder=['Завтрак','Обед','Ужин','Перекус','Другое'];
 
   $('daySlots').innerHTML=meals.map((m)=>{
     const item=planItems.find(x=>x.day_date===dateAt(selectedDay)&&x.meal_type===m);
     const photo=item?.recipes?.photo_url;
     const currentId=item?.recipe_id||'';
+
+    const options=categoryOrder.map(category=>{
+      const list=recipes.filter(r=>(r.category||'Другое')===category);
+      if(!list.length)return '';
+      return `<optgroup label="${category}">
+        ${list.map(r=>`<option value="${r.id}" ${currentId===r.id?'selected':''}>${esc(r.name)}</option>`).join('')}
+      </optgroup>`;
+    }).join('');
 
     return `<div class="mealrow">
       <div>
@@ -94,11 +105,24 @@ function renderSlots(){
       </div>
       <select data-slot="${m}" data-original="${currentId}">
         <option value="">— Выбрать рецепт —</option>
-        ${recipes.map(r=>`<option value="${r.id}" ${currentId===r.id?'selected':''}>${esc(r.name)}</option>`).join('')}
+        ${options}
       </select>
       <button class="button-secondary save-small" data-save-slot="${m}" title="Сохранить">✓</button>
     </div>`;
   }).join('');
+
+  document.querySelectorAll('[data-slot]').forEach(select=>{
+    select.onchange=()=>{
+      const button=document.querySelector(`[data-save-slot="${select.dataset.slot}"]`);
+      button.classList.toggle('is-dirty',select.value!==select.dataset.original);
+    };
+  });
+
+  document.querySelectorAll('[data-save-slot]').forEach(b=>{
+    b.onclick=()=>saveSlot(b.dataset.saveSlot);
+  });
+}
+
 
   document.querySelectorAll('[data-slot]').forEach(select=>{
     select.onchange=()=>{
