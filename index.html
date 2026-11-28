@@ -99,7 +99,77 @@ function renderSlots(){
 }
 async function saveSlot(meal){const recipeId=document.querySelector(`[data-slot="${meal}"]`).value;const old=planItems.find(x=>x.day_date===dateAt(selectedDay)&&x.meal_type===meal);if(!recipeId&&old){const {error}=await sb.from('meal_plan_items').delete().eq('id',old.id);if(error){msg('menuMessage',error.message,'error');return}}else if(recipeId&&old){const {error}=await sb.from('meal_plan_items').update({recipe_id:recipeId}).eq('id',old.id);if(error){msg('menuMessage',error.message,'error');return}}else if(recipeId){const {error}=await sb.from('meal_plan_items').insert({meal_plan_id:plan.id,recipe_id:recipeId,day_date:dateAt(selectedDay),meal_type:meal});if(error){msg('menuMessage',error.message,'error');return}}await loadPlan();renderSlots();renderShopping();msg('menuMessage','Сохранено в облаке.','success')}
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function renderRecipes(){$('recipeList').innerHTML=recipes.map(r=>`<article class="recipe-card">${r.photo_url?`<img src="${r.photo_url}" alt="">`:''}<h3>${esc(r.name)}</h3><div class="muted">${esc(r.category||'Рецепт')} · ${Number(r.calories||0)} ккал</div><p class="small">${esc(r.description||'')}</p><div class="actions"><button class="button-secondary" data-edit="${r.id}">Изменить</button><button class="button-danger" data-delete="${r.id}">Удалить</button></div></article>`).join('')||'<p class="muted">Пока рецептов нет. Можно перенести исходное меню или добавить первый рецепт.</p>';document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editRecipe(b.dataset.edit));document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteRecipe(b.dataset.delete))}
+
+async function findRecipePhoto(recipe){
+  const api='https://commons.wikimedia.org/w/api.php';
+  const params=new URLSearchParams({
+    action:'query',
+    generator:'search',
+    gsrsearch:recipe.name,
+    gsrnamespace:'6',
+    gsrlimit:'1',
+    prop:'imageinfo',
+    iiprop:'url',
+    iiurlwidth:'600',
+    format:'json',
+    origin:'*'
+  });
+
+  const response=await fetch(`${api}?${params}`);
+  if(!response.ok) throw new Error('Ошибка поиска');
+  const data=await response.json();
+  const pages=Object.values(data.query?.pages||{});
+  return pages[0]?.imageinfo?.[0]?.thumburl||null;
+}
+
+$('autoPhotosBtn').onclick=async()=>{
+  const btn=$('autoPhotosBtn');
+  const missing=recipes.filter(r=>!r.photo_url);
+
+  if(!missing.length){
+    msg('importMessage','У всех рецептов уже есть фотографии.');
+    return;
+  }
+
+  btn.disabled=true;
+  let found=0;
+  let skipped=0;
+
+  try{
+    for(let i=0;i<missing.length;i++){
+      const recipe=missing[i];
+      msg('importMessage',`Ищу фото: ${recipe.name} (${i+1} из ${missing.length})`);
+
+      try{
+        const photo=await findRecipePhoto(recipe);
+        if(!photo){
+          skipped++;
+          continue;
+        }
+
+        const {error}=await sb.from('recipes')
+          .update({photo_url:photo})
+          .eq('id',recipe.id)
+          .eq('user_id',user.id);
+
+        if(error) throw error;
+
+        recipe.photo_url=photo;
+        found++;
+      }catch(e){
+        console.error('Фото не найдено:',recipe.name,e);
+        skipped++;
+      }
+    }
+
+    renderRecipes();
+    renderSlots();
+    msg('importMessage',`Готово! Найдено фотографий: ${found}. Не удалось найти: ${skipped}.`,'success');
+  }finally{
+    btn.disabled=false;
+  }
+};
+ function renderRecipes(){$('recipeList').innerHTML=recipes.map(r=>`<article class="recipe-card">${r.photo_url?`<img src="${r.photo_url}" alt="">`:''}<h3>${esc(r.name)}</h3><div class="muted">${esc(r.category||'Рецепт')} · ${Number(r.calories||0)} ккал</div><p class="small">${esc(r.description||'')}</p><div class="actions"><button class="button-secondary" data-edit="${r.id}">Изменить</button><button class="button-danger" data-delete="${r.id}">Удалить</button></div></article>`).join('')||'<p class="muted">Пока рецептов нет. Можно перенести исходное меню или добавить первый рецепт.</p>';document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editRecipe(b.dataset.edit));document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteRecipe(b.dataset.delete))}
 $('addRecipeBtn').onclick=()=>openForm();$('cancelRecipeBtn').onclick=()=>{$('recipeForm').classList.add('hidden')};
 function openForm(r=null){editing=!!r;$('recipeForm').classList.remove('hidden');$('formTitle').textContent=r?'Изменить рецепт':'Новый рецепт';$('recipeId').value=r?.id||'';$('rName').value=r?.name||'';$('rCategory').value=r?.category||'Завтрак';$('rDescription').value=r?.description||'';$('rInstructions').value=r?.instructions||'';$('rServings').value=r?.servings||1;for(const k of ['Calories','Protein','Fat','Carbs','Fiber'])$('r'+k).value=r?.[k.toLowerCase()]??'';$('rPhoto').value='';$('rIngredients').value='';msg('recipeFormMessage','');if(r)loadIngredients(r.id)}
 async function loadIngredients(id){const {data,error}=await sb.from('recipe_ingredients').select('*').eq('recipe_id',id).order('sort_order');if(error){msg('recipeFormMessage',error.message,'error');return}$('rIngredients').value=(data||[]).map(x=>`${x.name} | ${x.amount} | ${x.unit}`).join('\n')}
