@@ -208,7 +208,59 @@ $('saveRecipeBtn').onclick=async()=>{const name=$('rName').value.trim();if(!name
 function editRecipe(id){const r=recipes.find(x=>x.id===id);if(r)openForm(r)}
 async function deleteRecipe(id){if(!confirm('Удалить рецепт? Если он уже добавлен в меню, удаление может быть запрещено.'))return;const {error}=await sb.from('recipes').delete().eq('id',id);if(error){alert(error.message);return}await loadRecipes();renderSlots()}
 $('importBtn').onclick=async()=>{if(!confirm('Перенести исходные 28 блюд в базу рецептов и заполнить ими меню текущей недели? Уже существующие рецепты и заполненные ячейки не дублируются.'))return;msg('importMessage','Переношу блюда и заполняю меню…');let added=0,skipped=0,filled=0;for(let di=0;di<days.length;di++){const day=days[di];for(let mi=0;mi<legacy[day].length;mi++){const [cat,name,description]=legacy[day][mi];let recipe=recipes.find(r=>r.name===name);if(!recipe){const ins=await sb.from('recipes').insert({user_id:user.id,name,category:cat,description,instructions:'',servings:1}).select().single();if(ins.error){msg('importMessage',`Ошибка при переносе «${name}»: ${ins.error.message}`,'error');return}recipe=ins.data;recipes.push(recipe);added++}else skipped++;const already=planItems.find(x=>x.day_date===dateAt(di)&&x.meal_type===cat);if(!already){const put=await sb.from('meal_plan_items').insert({meal_plan_id:plan.id,recipe_id:recipe.id,day_date:dateAt(di),meal_type:cat,sort_order:mi});if(put.error){msg('importMessage',`Рецепт «${name}» сохранён, но не удалось добавить его в меню: ${put.error.message}`,'error');return}filled++}}}await loadRecipes();await loadPlan();renderDays();renderSlots();renderShopping();msg('importMessage',`Готово: новых рецептов ${added}, уже существовало ${skipped}; заполнено ячеек меню: ${filled}. Исходный состав сохранён в описании. Для автоматического списка покупок ингредиенты нужно будет структурировать в карточках рецептов.`,'success')};
-async function renderShopping(){if(!plan)return;const ids=planItems.map(x=>x.recipe_id);if(!ids.length){$('shoppingList').innerHTML='<p class="muted">В меню пока нет выбранных блюд.</p>';return}const {data,error}=await sb.from('recipe_ingredients').select('*').in('recipe_id',ids);if(error){$('shoppingList').textContent=error.message;return}const grouped={};for(const ing of data||[]){const key=(ing.name+'|'+ing.unit).toLowerCase();if(!grouped[key])grouped[key]={name:ing.name,unit:ing.unit,amount:0,hasAmount:true};if(Number(ing.amount)>0)grouped[key].amount+=Number(ing.amount);else grouped[key].hasAmount=false}const list=Object.values(grouped).sort((a,b)=>a.name.localeCompare(b.name,'ru'));$('shoppingList').innerHTML=list.length?`<div class="card">${list.map((x,i)=>`<label class="shopping-item"><input type="checkbox"><span>${esc(x.name)} — ${x.hasAmount&&x.amount?Number(x.amount.toFixed(2))+' '+esc(x.unit):'количество уточнить'}</span></label>`).join('')}</div>`:'<p class="muted">В выбранных рецептах пока нет структурированных ингредиентов. Добавь их в карточках рецептов — и они появятся здесь.</p>'}
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));if(b.dataset.tab==='shopping')renderShopping()});
+async function renderShopping(){
+  if(!plan)return;
+
+  const ids=planItems.map(x=>x.recipe_id);
+  if(!ids.length){
+    $('shoppingList').innerHTML='<p class="muted">В меню пока нет выбранных блюд.</p>';
+    return;
+  }
+
+  const counts={};
+  for(const id of ids) counts[id]=(counts[id]||0)+1;
+
+  const {data,error}=await sb.from('recipe_ingredients').select('*').in('recipe_id',ids);
+
+  if(error){
+    $('shoppingList').textContent=error.message;
+    return;
+  }
+
+  const grouped={};
+
+  for(const ing of data||[]){
+    let name=ing.name.trim();
+    let unit=ing.unit||'';
+    let amount=Number(ing.amount);
+
+    const match=name.match(/^(.*?)[\s,–-]*(\d+(?:[.,]\d+)?)\s*(шт\.?|гр?\.?|кг|мл|л)$/i);
+
+    if(match){
+      name=match[1].trim();
+      if(!(amount>0)) amount=parseFloat(match[2].replace(',','.'));
+      if(!unit) unit=match[3].replace(/\.$/,'');
+    }
+
+    const multiplier=counts[ing.recipe_id]||1;
+    const key=(name+'|'+unit).toLowerCase();
+
+    if(!grouped[key]){
+      grouped[key]={name,unit,amount:0,hasAmount:true};
+    }
+
+    if(amount>0){
+      grouped[key].amount+=amount*multiplier;
+    }else{
+      grouped[key].hasAmount=false;
+    }
+  }
+
+  const list=Object.values(grouped).sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+
+  $('shoppingList').innerHTML=list.length
+    ? `<div class="card">${list.map(x=>`<label class="shopping-item"><input type="checkbox"><span>${esc(x.name)} — ${x.hasAmount&&x.amount?Number(x.amount.toFixed(2))+' '+esc(x.unit):'количество уточнить'}</span></label>`).join('')}</div>`
+    : '<p class="muted">В выбранных рецептах пока нет структурированных ингредиентов. Добавь их в карточках рецептов — и они появятся здесь.</p>';
+}document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));if(b.dataset.tab==='shopping')renderShopping()});
 sessionCheck().catch(e=>{console.error(e);msg('authMessage','Не удалось загрузить приложение: '+e.message,'error')});
 </script></body></html>
