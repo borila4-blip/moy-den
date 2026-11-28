@@ -356,7 +356,7 @@ function openForm(r=null){
     behavior:'smooth',
     block:'start'
   });
-
+}
 async function loadIngredients(id){
   const {data,error}=await sb.from('recipe_ingredients')
     .select('*')
