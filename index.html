@@ -77,26 +77,41 @@ async function loadPlan(){let {data,error}=await sb.from('meal_plans').select('*
 $('newWeekBtn').onclick=async()=>{weekStart=mondayOf(new Date(Date.now()+7*86400000));await loadPlan();renderDays();renderSlots();renderShopping()};
 function renderDays(){$('daybar').innerHTML=days.map((d,i)=>`<button class="${i===selectedDay?'active':''}" data-day="${i}">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i]}</button>`).join('');document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{selectedDay=+b.dataset.day;renderDays();renderSlots()})}
 
+
 function renderSlots(){
   $('dayTitle').textContent=days[selectedDay];
+
   $('daySlots').innerHTML=meals.map((m)=>{
     const item=planItems.find(x=>x.day_date===dateAt(selectedDay)&&x.meal_type===m);
     const photo=item?.recipes?.photo_url;
+    const currentId=item?.recipe_id||'';
+
     return `<div class="mealrow">
       <div>
         <div class="mealtype">${m}</div>
         ${photo?`<img src="${esc(photo)}" alt="" style="width:76px;height:76px;object-fit:cover;border-radius:12px;margin:6px 0">`:''}
         <div class="muted small">${esc(item?.recipes?.name||'Не выбрано')}</div>
       </div>
-      <select data-slot="${m}">
+      <select data-slot="${m}" data-original="${currentId}">
         <option value="">— Выбрать рецепт —</option>
-        ${recipes.map(r=>`<option value="${r.id}" ${item?.recipe_id===r.id?'selected':''}>${esc(r.name)}</option>`).join('')}
+        ${recipes.map(r=>`<option value="${r.id}" ${currentId===r.id?'selected':''}>${esc(r.name)}</option>`).join('')}
       </select>
-      <button class="button-secondary" data-save-slot="${m}">Сохранить</button>
+      <button class="button-secondary save-small" data-save-slot="${m}" title="Сохранить">✓</button>
     </div>`;
   }).join('');
-  document.querySelectorAll('[data-save-slot]').forEach(b=>b.onclick=()=>saveSlot(b.dataset.saveSlot));
+
+  document.querySelectorAll('[data-slot]').forEach(select=>{
+    select.onchange=()=>{
+      const button=document.querySelector(`[data-save-slot="${select.dataset.slot}"]`);
+      button.classList.toggle('is-dirty',select.value!==select.dataset.original);
+    };
+  });
+
+  document.querySelectorAll('[data-save-slot]').forEach(b=>{
+    b.onclick=()=>saveSlot(b.dataset.saveSlot);
+  });
 }
+
 async function saveSlot(meal){const recipeId=document.querySelector(`[data-slot="${meal}"]`).value;const old=planItems.find(x=>x.day_date===dateAt(selectedDay)&&x.meal_type===meal);if(!recipeId&&old){const {error}=await sb.from('meal_plan_items').delete().eq('id',old.id);if(error){msg('menuMessage',error.message,'error');return}}else if(recipeId&&old){const {error}=await sb.from('meal_plan_items').update({recipe_id:recipeId}).eq('id',old.id);if(error){msg('menuMessage',error.message,'error');return}}else if(recipeId){const {error}=await sb.from('meal_plan_items').insert({meal_plan_id:plan.id,recipe_id:recipeId,day_date:dateAt(selectedDay),meal_type:meal});if(error){msg('menuMessage',error.message,'error');return}}await loadPlan();renderSlots();renderShopping();msg('menuMessage','Сохранено в облаке.','success')}
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
