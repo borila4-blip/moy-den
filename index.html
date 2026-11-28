@@ -229,6 +229,7 @@ async function renderSlots(){
   </select>
   <button class="button-secondary save-small" data-save-slot="${m}" title="Сохранить">✓</button>
 </div>`;
+    }).join('');
 
   document.querySelectorAll('[data-slot]').forEach(select=>{
     select.onchange=()=>{
