@@ -1,11 +1,47 @@
+
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f7f3ed">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f3ed">
 <title>Мой день</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#f7f3ed;--card:#fffdf9;--ink:#302d29;--muted:#81796f;--accent:#75866a;--line:#e9e2d8;--soft:#eef0e9;--red:#a44d43}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{max-width:980px;margin:auto;padding:26px 18px 12px}h1{font-size:30px;line-height:1.1;margin:0 0 6px;letter-spacing:-.7px}.sub{color:var(--muted);font-size:14px}main{max-width:980px;margin:auto;padding:0 14px 48px}.hidden{display:none!important}.auth{max-width:420px;margin:9vh auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}.auth h2{margin-top:0}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:13px;color:var(--muted)}input,textarea,select{
+:root{
+  --bg:#f7f3ed;
+  --card:#fffdf9;
+  --ink:#302d29;
+  --muted:#81796f;
+  --accent:#75866a;
+  --line:#e9e2d8;
+  --soft:#eef0e9;
+  --red:#a44d43
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif
+}
+header{max-width:980px;margin:auto;padding:26px 18px 12px}
+h1{font-size:30px;line-height:1.1;margin:0 0 6px;letter-spacing:-.7px}
+.sub{color:var(--muted);font-size:14px}
+main{max-width:980px;margin:auto;padding:0 14px 48px}
+.hidden{display:none!important}
+.auth{
+  max-width:420px;
+  margin:9vh auto;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:24px
+}
+.auth h2{margin-top:0}
+.field{display:grid;gap:6px;margin:12px 0}
+.field label{font-size:13px;color:var(--muted)}
+input,textarea,select{
   width:100%;
   border:1px solid var(--line);
   border-radius:13px;
@@ -14,66 +50,218 @@
   color:var(--ink);
   font:inherit;
   outline:none;
-  transition:border-color .2s,box-shadow .2s;
+  transition:border-color .2s,box-shadow .2s
 }
-
 select{
   cursor:pointer;
   appearance:none;
   padding-right:38px;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2375866a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat:no-repeat;
-  background-position:right 13px center;
+  background-position:right 13px center
 }
-
 select:focus,input:focus,textarea:focus{
   border-color:var(--accent);
-  box-shadow:0 0 0 3px rgba(117,134,106,.12);
-}textarea{min-height:90px;resize:vertical}button{border:0;border-radius:11px;padding:11px 15px;background:var(--accent);color:white;font-weight:650;font:inherit;cursor:pointer}.button-secondary{background:#e9e4dc;color:var(--ink)} .save-small{width:36px;height:36px;padding:0;border-radius:10px;background:#e9e4dc;color:#81796f;font-size:18px;transition:background .2s,color .2s}.save-small.is-dirty{background:#75866a;color:white}.button-danger{background:#f4e7e3;color:var(--red)}.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.tabs{display:flex;gap:8px;overflow:auto;margin:18px 0}.tab{white-space:nowrap;background:#e9e4dc;color:var(--ink);border-radius:999px}.tab.active{background:var(--accent);color:white}.panel{display:none}.panel.active{display:block}.daybar{display:flex;gap:7px;overflow:auto;padding:2px 0 13px}.daybar button{white-space:nowrap;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:9px 13px}.daybar button.active{background:#dfe6d9;border-color:#dfe6d9}.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;margin:11px 0}.mealrow{
+  box-shadow:0 0 0 3px rgba(117,134,106,.12)
+}
+textarea{min-height:90px;resize:vertical}
+button{
+  border:0;
+  border-radius:11px;
+  padding:11px 15px;
+  background:var(--accent);
+  color:white;
+  font-weight:650;
+  font:inherit;
+  cursor:pointer
+}
+.button-secondary{background:#e9e4dc;color:var(--ink)}
+.save-small{
+  width:36px;
+  height:36px;
+  padding:0;
+  border-radius:10px;
+  background:#e9e4dc;
+  color:#81796f;
+  font-size:18px;
+  transition:background .2s,color .2s
+}
+.save-small.is-dirty{background:#75866a;color:white}
+.button-danger{background:#f4e7e3;color:var(--red)}
+.topline{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap
+}
+.tabs{display:flex;gap:8px;overflow:auto;margin:18px 0}
+.tab{
+  white-space:nowrap;
+  background:#e9e4dc;
+  color:var(--ink);
+  border-radius:999px
+}
+.tab.active{background:var(--accent);color:white}
+.panel{display:none}
+.panel.active{display:block}
+.daybar{display:flex;gap:7px;overflow:auto;padding:2px 0 13px}
+.daybar button{
+  white-space:nowrap;
+  background:var(--card);
+  color:var(--ink);
+  border:1px solid var(--line);
+  padding:9px 13px
+}
+.daybar button.active{background:#dfe6d9;border-color:#dfe6d9}
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:17px;
+  padding:15px;
+  margin:11px 0
+}
+.mealrow{
   display:grid;
   grid-template-columns:minmax(0,1.5fr) minmax(180px,1fr) 36px;
   gap:12px;
   align-items:center;
   border-top:1px solid #f0ece6;
-  padding:14px 0;
+  padding:14px 0
 }
-.mealrow ul{
-  overflow-wrap:normal;
-  word-break:normal;
+.mealrow ul{overflow-wrap:normal;word-break:normal}
+.mealrow li{white-space:normal;margin-bottom:3px}
+.mealrow:first-child{border-top:0}
+.mealtype{
+  font-size:12px;
+  color:var(--accent);
+  font-weight:750;
+  text-transform:uppercase
 }
-.mealrow li{
-  white-space:normal;
-  margin-bottom:3px;
-}.mealrow:first-child{border-top:0}.mealtype{font-size:12px;color:var(--accent);font-weight:750;text-transform:uppercase}.recipe{display:grid;grid-template-columns:76px 1fr;gap:12px;align-items:center}.recipe img{width:76px;height:76px;object-fit:cover;border-radius:12px;background:#eee}.muted{color:var(--muted);font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.notice{padding:12px 14px;background:var(--soft);border-radius:13px;color:#59634f;font-size:13px;margin:12px 0}.error{color:var(--red);font-size:13px;white-space:pre-wrap}.success{color:#466746;font-size:13px}.recipe-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:10px}.recipe-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}.recipe-card img{width:100%;height:130px;object-fit:cover;border-radius:11px;background:#eee}.recipe-card h3{margin:8px 0 3px;font-size:16px}.small{font-size:12px}.shopping-item{display:flex;gap:9px;padding:9px 0;border-top:1px solid #f0ece6}.shopping-item input{width:18px;height:18px;margin-top:2px}.shopping-item.done span{text-decoration:line-through;color:#aaa}.footer{color:#aaa;text-align:center;font-size:11px;padding:20px}@media(max-width:600px){
+.recipe{
+  display:grid;
+  grid-template-columns:76px 1fr;
+  gap:12px;
+  align-items:center
+}
+.recipe img{
+  width:76px;
+  height:76px;
+  object-fit:cover;
+  border-radius:12px;
+  background:#eee
+}
+.muted{color:var(--muted);font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.notice{
+  padding:12px 14px;
+  background:var(--soft);
+  border-radius:13px;
+  color:#59634f;
+  font-size:13px;
+  margin:12px 0
+}
+.error{color:var(--red);font-size:13px;white-space:pre-wrap}
+.success{color:#466746;font-size:13px}
+.recipe-list{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(245px,1fr));
+  gap:10px
+}
+.recipe-card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:12px
+}
+.recipe-card img{
+  width:100%;
+  height:130px;
+  object-fit:cover;
+  border-radius:11px;
+  background:#eee
+}
+.recipe-card h3{margin:8px 0 3px;font-size:16px}
+.small{font-size:12px}
+.shopping-item{
+  display:flex;
+  gap:9px;
+  padding:9px 0;
+  border-top:1px solid #f0ece6
+}
+.shopping-item input{width:18px;height:18px;margin-top:2px}
+.shopping-item.done span{text-decoration:line-through;color:#aaa}
+.footer{color:#aaa;text-align:center;font-size:11px;padding:20px}
+
+/* Раскрытие приготовления в меню */
+.meal-info-row{
+  display:grid;
+  grid-template-columns:112px minmax(0,1fr);
+  gap:12px;
+  align-items:start;
+  margin-top:7px
+}
+.meal-info-row.no-photo{grid-template-columns:1fr}
+.meal-photo{
+  width:112px;
+  height:112px;
+  object-fit:cover;
+  border-radius:12px
+}
+.meal-recipe-trigger{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  padding:0;
+  background:transparent;
+  color:var(--ink);
+  text-align:left;
+  border:0;
+  cursor:pointer
+}
+.meal-recipe-trigger:hover{background:transparent}
+.meal-recipe-title{
+  font-size:13px;
+  font-weight:600
+}
+.meal-instructions{
+  margin-top:10px;
+  padding:12px 14px;
+  background:var(--soft);
+  border-radius:12px;
+  white-space:pre-wrap;
+  font-size:14px;
+  line-height:1.55
+}
+.meal-ingredients{
+  margin:5px 0 0;
+  padding-left:16px;
+  font-size:12px;
+  color:var(--muted)
+}
+
+@media(max-width:600px){
   .grid2{grid-template-columns:1fr}
   .mealrow{
     grid-template-columns:minmax(0,1fr) 36px;
-    gap:10px;
+    gap:10px
   }
-  .mealrow > div:first-child{
-    grid-column:1/-1;
-  }
+  .mealrow > div:first-child{grid-column:1/-1}
   .meal-info-row{
     display:grid;
     grid-template-columns:112px minmax(0,1fr);
     gap:12px;
     align-items:start;
-    margin-top:7px;
+    margin-top:7px
   }
-  .meal-info-row.no-photo{
-    grid-template-columns:1fr;
-  }
+  .meal-info-row.no-photo{grid-template-columns:1fr}
   .meal-photo{
     width:112px;
     height:112px;
     object-fit:cover;
-    border-radius:12px;
-  }
-  .meal-ingredients{
-    margin:5px 0 0;
-    padding-left:16px;
-    font-size:12px;
-    color:var(--muted);
+    border-radius:12px
   }
   .mealrow select{grid-column:1}
   .mealrow button{grid-column:2}
@@ -82,76 +270,348 @@ select:focus,input:focus,textarea:focus{
 </style>
 </head>
 <body>
+
 <section id="authView" class="auth">
-  <h1>Мой день</h1><p class="sub">Личное пространство для меню и рецептов</p>
+  <h1>Мой день</h1>
+  <p class="sub">Личное пространство для меню и рецептов</p>
   <h2>Вход</h2>
-  <div class="field"><label for="email">Электронная почта</label><input id="email" type="email" autocomplete="username" placeholder="you@example.com"></div>
-  <div class="field"><label for="password">Пароль</label><input id="password" type="password" autocomplete="current-password" placeholder="Твой пароль"></div>
-  <button id="loginBtn" style="width:100%">Войти</button><p id="authMessage" class="error"></p>
+  <div class="field">
+    <label for="email">Электронная почта</label>
+    <input id="email" type="email" autocomplete="username" placeholder="you@example.com">
+  </div>
+  <div class="field">
+    <label for="password">Пароль</label>
+    <input id="password" type="password" autocomplete="current-password" placeholder="Твой пароль">
+  </div>
+  <button id="loginBtn" style="width:100%">Войти</button>
+  <p id="authMessage" class="error"></p>
   <p class="muted small">Учётная запись создаётся в Supabase. Здесь используется только вход в уже созданный аккаунт.</p>
 </section>
+
 <div id="appView" class="hidden">
-<header><div class="topline"><div><h1>Мой день</h1><div class="sub">Твоё личное пространство</div></div><button id="logoutBtn" class="button-secondary">Выйти</button></div></header>
+<header>
+  <div class="topline">
+    <div>
+      <h1>Мой день</h1>
+      <div class="sub">Твоё личное пространство</div>
+    </div>
+    <button id="logoutBtn" class="button-secondary">Выйти</button>
+  </div>
+</header>
+
 <main>
-<div class="tabs"><button class="tab active" data-tab="menu">Меню</button><button class="tab" data-tab="recipes">Рецепты</button><button class="tab" data-tab="shopping">Покупки</button><button class="tab" data-tab="training">Тренировки</button></div>
+<div class="tabs">
+  <button class="tab active" data-tab="menu">Меню</button>
+  <button class="tab" data-tab="recipes">Рецепты</button>
+  <button class="tab" data-tab="shopping">Покупки</button>
+  <button class="tab" data-tab="training">Тренировки</button>
+</div>
+
 <section id="menu" class="panel active">
- <div class="topline"><h2>Меню на неделю</h2><button id="newWeekBtn" class="button-secondary">Создать неделю</button></div>
- <div class="notice">Выбирай рецепт для каждого приёма пищи. Из выбранных рецептов будет собираться список покупок. Старое меню можно перенести кнопкой импорта в разделе «Рецепты».</div>
- <div class="daybar" id="daybar"></div><div class="card"><div class="topline"><h3 id="dayTitle">Понедельник</h3><span class="muted" id="weekLabel"></span></div><div id="daySlots"></div></div>
- <p id="menuMessage" class="muted"></p>
+  <div class="topline">
+    <h2>Меню на неделю</h2>
+    <button id="newWeekBtn" class="button-secondary">Создать неделю</button>
+  </div>
+  <div class="notice">Выбирай рецепт для каждого приёма пищи. Из выбранных рецептов будет собираться список покупок. Старое меню можно перенести кнопкой импорта в разделе «Рецепты».</div>
+  <div class="daybar" id="daybar"></div>
+  <div class="card">
+    <div class="topline">
+      <h3 id="dayTitle">Понедельник</h3>
+      <span class="muted" id="weekLabel"></span>
+    </div>
+    <div id="daySlots"></div>
+  </div>
+  <p id="menuMessage" class="muted"></p>
 </section>
+
 <section id="recipes" class="panel">
-<div class="topline"><h2>База рецептов</h2><div class="actions"><button id="autoPhotosBtn" class="button-secondary">Найти фото для рецептов</button><button id="addRecipeBtn">Добавить рецепт</button></div></div>
- <div class="notice">Рецепт хранится в базе один раз и может использоваться в разных неделях. Для списка покупок добавляй ингредиенты в формате: название | количество | единица измерения.</div>
- <div class="actions"><button id="importBtn" class="button-secondary">Перенести исходное меню</button></div><p id="importMessage" class="muted"></p>
- <div id="recipeForm" class="card hidden">
-  <h3 id="formTitle">Новый рецепт</h3><input type="hidden" id="recipeId">
-  <div class="grid2"><div class="field"><label>Название</label><input id="rName" placeholder="Например, сырники"></div><div class="field"><label>Категория</label><select id="rCategory"><option>Завтрак</option><option>Обед</option><option>Ужин</option><option>Перекус</option><option>Другое</option></select></div></div>
-  <div class="field"><label>Краткое описание / состав</label><textarea id="rDescription" placeholder="Краткое описание блюда"></textarea></div>
-  <div class="field"><label>Ингредиенты — по одному на строку: название | количество | единица</label><textarea id="rIngredients" placeholder="Творог | 150 | г&#10;Банан | 50 | г&#10;Яйцо | 1 | шт"></textarea></div>
-  <div class="field"><label>Приготовление</label><textarea id="rInstructions" placeholder="Как приготовить"></textarea></div>
-  <div class="grid2"><div class="field"><label>Порций</label><input id="rServings" type="number" min="0.1" step="0.1" value="1"></div><div class="field"><label>Фото</label><input id="rPhoto" type="file" accept="image/jpeg,image/png,image/webp"></div></div>
-  <div class="grid2"><div class="field"><label>Ккал</label><input id="rCalories" type="number" step="0.1"></div><div class="field"><label>Белки, г</label><input id="rProtein" type="number" step="0.1"></div><div class="field"><label>Жиры, г</label><input id="rFat" type="number" step="0.1"></div><div class="field"><label>Углеводы, г</label><input id="rCarbs" type="number" step="0.1"></div><div class="field"><label>Клетчатка, г</label><input id="rFiber" type="number" step="0.1"></div></div>
-  <div class="actions"><button id="saveRecipeBtn">Сохранить</button><button id="cancelRecipeBtn" class="button-secondary">Отмена</button></div><p id="recipeFormMessage" class="error"></p>
- </div>
- <div id="recipeList" class="recipe-list"></div>
+  <div class="topline">
+    <h2>База рецептов</h2>
+    <div class="actions">
+      <button id="autoPhotosBtn" class="button-secondary">Найти фото для рецептов</button>
+      <button id="addRecipeBtn">Добавить рецепт</button>
+    </div>
+  </div>
+  <div class="notice">Рецепт хранится в базе один раз и может использоваться в разных неделях. Для списка покупок добавляй ингредиенты в формате: название | количество | единица измерения.</div>
+  <div class="actions">
+    <button id="importBtn" class="button-secondary">Перенести исходное меню</button>
+  </div>
+  <p id="importMessage" class="muted"></p>
+
+  <div id="recipeForm" class="card hidden">
+    <h3 id="formTitle">Новый рецепт</h3>
+    <input type="hidden" id="recipeId">
+    <div class="grid2">
+      <div class="field">
+        <label>Название</label>
+        <input id="rName" placeholder="Например, сырники">
+      </div>
+      <div class="field">
+        <label>Категория</label>
+        <select id="rCategory">
+          <option>Завтрак</option>
+          <option>Обед</option>
+          <option>Ужин</option>
+          <option>Перекус</option>
+          <option>Другое</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Краткое описание / состав</label>
+      <textarea id="rDescription" placeholder="Краткое описание блюда"></textarea>
+    </div>
+    <div class="field">
+      <label>Ингредиенты — по одному на строку: название | количество | единица</label>
+      <textarea id="rIngredients" placeholder="Творог | 150 | г&#10;Банан | 50 | г&#10;Яйцо | 1 | шт"></textarea>
+    </div>
+    <div class="field">
+      <label>Приготовление</label>
+      <textarea id="rInstructions" placeholder="Как приготовить"></textarea>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label>Порций</label>
+        <input id="rServings" type="number" min="0.1" step="0.1" value="1">
+      </div>
+      <div class="field">
+        <label>Фото</label>
+        <input id="rPhoto" type="file" accept="image/jpeg,image/png,image/webp">
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label>Ккал</label><input id="rCalories" type="number" step="0.1"></div>
+      <div class="field"><label>Белки, г</label><input id="rProtein" type="number" step="0.1"></div>
+      <div class="field"><label>Жиры, г</label><input id="rFat" type="number" step="0.1"></div>
+      <div class="field"><label>Углеводы, г</label><input id="rCarbs" type="number" step="0.1"></div>
+      <div class="field"><label>Клетчатка, г</label><input id="rFiber" type="number" step="0.1"></div>
+    </div>
+    <div class="actions">
+      <button id="saveRecipeBtn">Сохранить</button>
+      <button id="cancelRecipeBtn" class="button-secondary">Отмена</button>
+    </div>
+    <p id="recipeFormMessage" class="error"></p>
+  </div>
+  <div id="recipeList" class="recipe-list"></div>
 </section>
-<section id="shopping" class="panel"><h2>Список покупок</h2><div class="notice">Список строится по ингредиентам рецептов, выбранных в текущей неделе. Ингредиенты без количества тоже будут показаны.</div><div id="shoppingList"></div></section>
-<section id="training" class="panel"><h2>Тренировки</h2><div class="card"><h3>Этот раздел появится следующим этапом</h3><p class="muted">Добавим ежедневный план, библиотеку упражнений, ссылки на видео и историю занятий. Сейчас сначала запускаем питание и проверяем синхронизацию.</p></div></section>
+
+<section id="shopping" class="panel">
+  <h2>Список покупок</h2>
+  <div class="notice">Список строится по ингредиентам рецептов, выбранных в текущей неделе. Ингредиенты без количества тоже будут показаны.</div>
+  <div id="shoppingList"></div>
+</section>
+
+<section id="training" class="panel">
+  <h2>Тренировки</h2>
+  <div class="card">
+    <h3>Этот раздел появится следующим этапом</h3>
+    <p class="muted">Добавим ежедневный план, библиотеку упражнений, ссылки на видео и историю занятий. Сейчас сначала запускаем питание и проверяем синхронизацию.</p>
+  </div>
+</section>
+
 <div class="footer">Твои данные хранятся в личной базе Supabase</div>
-</main></div>
+</main>
+</div>
+
 <script>
 const SUPABASE_URL='https://xmxigeabqealkvhjxbxh.supabase.co';
 const SUPABASE_KEY='sb_publishable_MDFI61tG3t_hJIhAf0JtaA_mKMlORYp';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
 const days=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
 const meals=['Завтрак','Обед','Перекус','Ужин'];
+
 const legacy={
-'Понедельник':[['Завтрак','Овсяная каша с творогом, черникой и орехами','Овсянка — 40 г; безлактозное молоко — 150 мл; безлактозный творог — 100 г; черника — 50 г; грецкие орехи — 5 г'],['Обед','Бефстроганов с гречкой и свёклой','Говядина — 130 г; гречка — 60 г сухой; свёкла — 100 г'],['Перекус','Киви и йогурт','Киви — 1 шт.; безлактозный йогурт — 150 г'],['Ужин','Треска с картофельным пюре и кабачком','Треска — 160 г; картофельное пюре — 180 г; кабачок — 150 г; оливковое масло — 5 г']],
-'Вторник':[['Завтрак','Банановые сырники','Творог — 150 г; банан — 50 г; овсяная мука — 25 г; йогурт — 50 г'],['Обед','Борщ со сметаной и ржаным хлебом','Борщ — 350 г; говядина или курица в борще; ржаной хлеб — 35 г; сметана — 15 г'],['Перекус','Апельсин и миндаль','Апельсин — 1 шт.; миндаль — 10 г'],['Ужин','Тефтели из индейки с рисом и овощами','Тефтели из индейки — 150 г; рис басмати — 55 г сухого; тушёные морковь и кабачок — 150 г']],
-'Среда':[['Завтрак','Шоколадный овсяноблин с творогом и бананом','Овсянка — 40 г; яйцо и белок; творог — 100 г; банан — 50 г; какао — 5 г'],['Обед','Чечевичный суп с птицей','Суп с чечевицей — 350 г; индейка или курица — 80–100 г; хлеб — 35 г'],['Перекус','Йогурт с голубикой','Йогурт — 150 г; голубика — 70 г'],['Ужин','Запеканка с форелью и картофелем','Форель — 150 г; картофель — 180 г; сметана — 20 г; пармезан — 15 г']],
-'Четверг':[['Завтрак','Пшённая каша с творогом и черникой','Пшено — 45 г сухого; молоко — 200 мл; творог — 100 г; черника — 40 г'],['Обед','Рассольник с мясом и хлебом','Рассольник — 350 г; мясо в супе — около 100 г; хлеб — 30 г'],['Перекус','Яйца с помидором и хлебом','Яичные белки — 2 шт.; половина желтка; помидор; хлеб — 30 г'],['Ужин','Спагетти с креветками в сливочном соусе','Креветки — 150 г; спагетти — 65 г сухих; безлактозные сливки — 40 мл; пармезан — 15 г; кабачок — 100 г']],
-'Пятница':[['Завтрак','Омлет с овощами и сыром','1 яйцо и 2 белка; овощная смесь — 150 г; ржаной хлеб — 50 г; сыр — 20 г'],['Обед','Плов с курицей и свёклой','Курица — 130 г; рис — 65 г сухого; морковь; свёкла — 80 г'],['Перекус','Творог с киви','Творог — 100 г; киви — 1 шт.'],['Ужин','Камбала с картофелем и морковью','Камбала — 170 г; картофель — 180 г; морковь — 100 г; оливковое масло — 5 г']],
-'Суббота':[['Завтрак','Творожные оладьи с голубикой','Мягкий творог — 100 г; рисовая мука — 30 г; яйцо; гхи — 5 г; йогурт — 50 г; голубика — 50 г'],['Обед','Печёночные оладьи с пюре и свёклой','Печёночные оладьи — 150 г; картофельное пюре — 180 г; свёкла — 100 г'],['Перекус','Банан и грецкие орехи','Банан — 100 г; грецкие орехи — 10 г'],['Ужин','Котлеты из индейки с гречкой и овощами','Котлеты из индейки — 140 г; гречка — 50 г сухой; кабачок и морковь — 150 г']],
-'Воскресенье':[['Завтрак','Яичница с овощами, хлебом и сыром','1 яйцо и 2 белка; овощи — 150 г; хлеб — 50 г; сыр — 20 г'],['Обед','Треска в сливочном масле со спагетти и салатом','Треска — 160 г; спагетти — 60 г сухих; салат из огурца и помидора — 150 г'],['Перекус','Творог с йогуртом и черникой','Творог — 120 г; йогурт — 50 г; черника — 50 г'],['Ужин','Курица карри с рисом и тыквой','Куриное филе — 140 г; рис басмати — 50 г сухого; запечённая тыква — 150 г']]
+'Понедельник':[
+['Завтрак','Овсяная каша с творогом, черникой и орехами','Овсянка — 40 г; безлактозное молоко — 150 мл; безлактозный творог — 100 г; черника — 50 г; грецкие орехи — 5 г'],
+['Обед','Бефстроганов с гречкой и свёклой','Говядина — 130 г; гречка — 60 г сухой; свёкла — 100 г'],
+['Перекус','Киви и йогурт','Киви — 1 шт.; безлактозный йогурт — 150 г'],
+['Ужин','Треска с картофельным пюре и кабачком','Треска — 160 г; картофельное пюре — 180 г; кабачок — 150 г; оливковое масло — 5 г']
+],
+'Вторник':[
+['Завтрак','Банановые сырники','Творог — 150 г; банан — 50 г; овсяная мука — 25 г; йогурт — 50 г'],
+['Обед','Борщ со сметаной и ржаным хлебом','Борщ — 350 г; говядина или курица в борще; ржаной хлеб — 35 г; сметана — 15 г'],
+['Перекус','Апельсин и миндаль','Апельсин — 1 шт.; миндаль — 10 г'],
+['Ужин','Тефтели из индейки с рисом и овощами','Тефтели из индейки — 150 г; рис басмати — 55 г сухого; тушёные морковь и кабачок — 150 г']
+],
+'Среда':[
+['Завтрак','Шоколадный овсяноблин с творогом и бананом','Овсянка — 40 г; яйцо и белок; творог — 100 г; банан — 50 г; какао — 5 г'],
+['Обед','Чечевичный суп с птицей','Суп с чечевицей — 350 г; индейка или курица — 80–100 г; хлеб — 35 г'],
+['Перекус','Йогурт с голубикой','Йогурт — 150 г; голубика — 70 г'],
+['Ужин','Запеканка с форелью и картофелем','Форель — 150 г; картофель — 180 г; сметана — 20 г; пармезан — 15 г']
+],
+'Четверг':[
+['Завтрак','Пшённая каша с творогом и черникой','Пшено — 45 г сухого; молоко — 200 мл; творог — 100 г; черника — 40 г'],
+['Обед','Рассольник с мясом и хлебом','Рассольник — 350 г; мясо в супе — около 100 г; хлеб — 30 г'],
+['Перекус','Яйца с помидором и хлебом','Яичные белки — 2 шт.; половина желтка; помидор; хлеб — 30 г'],
+['Ужин','Спагетти с креветками в сливочном соусе','Креветки — 150 г; спагетти — 65 г сухих; безлактозные сливки — 40 мл; пармезан — 15 г; кабачок — 100 г']
+],
+'Пятница':[
+['Завтрак','Омлет с овощами и сыром','1 яйцо и 2 белка; овощная смесь — 150 г; ржаной хлеб — 50 г; сыр — 20 г'],
+['Обед','Плов с курицей и свёклой','Курица — 130 г; рис — 65 г сухого; морковь; свёкла — 80 г'],
+['Перекус','Творог с киви','Творог — 100 г; киви — 1 шт.'],
+['Ужин','Камбала с картофелем и морковью','Камбала — 170 г; картофель — 180 г; морковь — 100 г; оливковое масло — 5 г']
+],
+'Суббота':[
+['Завтрак','Творожные оладьи с голубикой','Мягкий творог — 100 г; рисовая мука — 30 г; яйцо; гхи — 5 г; йогурт — 50 г; голубика — 50 г'],
+['Обед','Печёночные оладьи с пюре и свёклой','Печёночные оладьи — 150 г; картофельное пюре — 180 г; свёкла — 100 г'],
+['Перекус','Банан и грецкие орехи','Банан — 100 г; грецкие орехи — 10 г'],
+['Ужин','Котлеты из индейки с гречкой и овощами','Котлеты из индейки — 140 г; гречка — 50 г сухой; кабачок и морковь — 150 г']
+],
+'Воскресенье':[
+['Завтрак','Яичница с овощами, хлебом и сыром','1 яйцо и 2 белка; овощи — 150 г; хлеб — 50 г; сыр — 20 г'],
+['Обед','Треска в сливочном масле со спагетти и салатом','Треска — 160 г; спагетти — 60 г сухих; салат из огурца и помидора — 150 г'],
+['Перекус','Творог с йогуртом и черникой','Творог — 120 г; йогурт — 50 г; черника — 50 г'],
+['Ужин','Курица карри с рисом и тыквой','Куриное филе — 140 г; рис басмати — 50 г сухого; запечённая тыква — 150 г']
+]
 };
+
 let user=null,plan=null,weekStart=null,selectedDay=0,recipes=[],planItems=[],editing=false;
-const $=id=>document.getElementById(id);const msg=(id,t,cls='muted')=>{$(id).className=cls;$(id).textContent=t};
-function mondayOf(d=new Date()){const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-(x.getDay()+6)%7);return x.toISOString().slice(0,10)}
-function dateAt(i){const d=new Date(weekStart+'T12:00:00');d.setDate(d.getDate()+i);return d.toISOString().slice(0,10)}
-async function sessionCheck(){const {data:{session}}=await sb.auth.getSession();if(session){user=session.user;showApp();await loadAll()}else{$('authView').classList.remove('hidden');$('appView').classList.add('hidden')}}
-function showApp(){$('authView').classList.add('hidden');$('appView').classList.remove('hidden')}
-$('loginBtn').onclick=async()=>{msg('authMessage','Входим…');const {data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){msg('authMessage',error.message,'error');return}user=data.user;showApp();await loadAll()};
-$('logoutBtn').onclick=async()=>{await sb.auth.signOut();user=null;$('appView').classList.add('hidden');$('authView').classList.remove('hidden')};
-sb.auth.onAuthStateChange((_event,session)=>{if(!session){user=null;$('appView').classList.add('hidden');$('authView').classList.remove('hidden')}});
-async function loadAll(){weekStart=mondayOf();await loadRecipes();await loadPlan();renderDays();renderSlots();renderShopping()}
-async function loadRecipes(){const {data,error}=await sb.from('recipes').select('*').eq('user_id',user.id).order('name');if(error){console.error(error);return}recipes=data||[];renderRecipes()}
-async function loadPlan(){let {data,error}=await sb.from('meal_plans').select('*').eq('user_id',user.id).eq('start_date',weekStart).maybeSingle();if(error)throw error;if(!data){const ins=await sb.from('meal_plans').insert({user_id:user.id,title:'Моё меню',start_date:weekStart}).select().single();if(ins.error)throw ins.error;data=ins.data}plan=data;const q=await sb.from('meal_plan_items').select('*, recipes(*)').eq('meal_plan_id',plan.id);if(q.error)throw q.error;planItems=q.data||[];$('weekLabel').textContent=new Date(weekStart+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}
-$('newWeekBtn').onclick=async()=>{weekStart=mondayOf(new Date(Date.now()+7*86400000));await loadPlan();renderDays();renderSlots();renderShopping()};
-function renderDays(){$('daybar').innerHTML=days.map((d,i)=>`<button class="${i===selectedDay?'active':''}" data-day="${i}">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i]}</button>`).join('');document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{selectedDay=+b.dataset.day;renderDays();renderSlots()})}
+let openRecipeMeal=null;
 
+const $=id=>document.getElementById(id);
+const msg=(id,t,cls='muted')=>{
+  $(id).className=cls;
+  $(id).textContent=t
+};
 
+function mondayOf(d=new Date()){
+  const x=new Date(d);
+  x.setHours(0,0,0,0);
+  x.setDate(x.getDate()-(x.getDay()+6)%7);
+  return x.toISOString().slice(0,10)
+}
 
+function dateAt(i){
+  const d=new Date(weekStart+'T12:00:00');
+  d.setDate(d.getDate()+i);
+  return d.toISOString().slice(0,10)
+}
+
+async function sessionCheck(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(session){
+    user=session.user;
+    showApp();
+    await loadAll()
+  }else{
+    $('authView').classList.remove('hidden');
+    $('appView').classList.add('hidden')
+  }
+}
+
+function showApp(){
+  $('authView').classList.add('hidden');
+  $('appView').classList.remove('hidden')
+}
+
+$('loginBtn').onclick=async()=>{
+  msg('authMessage','Входим…');
+  const {data,error}=await sb.auth.signInWithPassword({
+    email:$('email').value.trim(),
+    password:$('password').value
+  });
+  if(error){
+    msg('authMessage',error.message,'error');
+    return
+  }
+  user=data.user;
+  showApp();
+  await loadAll()
+};
+
+$('logoutBtn').onclick=async()=>{
+  await sb.auth.signOut();
+  user=null;
+  $('appView').classList.add('hidden');
+  $('authView').classList.remove('hidden')
+};
+
+sb.auth.onAuthStateChange((_event,session)=>{
+  if(!session){
+    user=null;
+    $('appView').classList.add('hidden');
+    $('authView').classList.remove('hidden')
+  }
+});
+
+async function loadAll(){
+  weekStart=mondayOf();
+  await loadRecipes();
+  await loadPlan();
+  renderDays();
+  renderSlots();
+  renderShopping()
+}
+
+async function loadRecipes(){
+  const {data,error}=await sb.from('recipes')
+    .select('*')
+    .eq('user_id',user.id)
+    .order('name');
+  if(error){
+    console.error(error);
+    return
+  }
+  recipes=data||[];
+  renderRecipes()
+}
+
+async function loadPlan(){
+  let {data,error}=await sb.from('meal_plans')
+    .select('*')
+    .eq('user_id',user.id)
+    .eq('start_date',weekStart)
+    .maybeSingle();
+
+  if(error)throw error;
+
+  if(!data){
+    const ins=await sb.from('meal_plans')
+      .insert({user_id:user.id,title:'Моё меню',start_date:weekStart})
+      .select()
+      .single();
+    if(ins.error)throw ins.error;
+    data=ins.data
+  }
+
+  plan=data;
+
+  const q=await sb.from('meal_plan_items')
+    .select('*, recipes(*)')
+    .eq('meal_plan_id',plan.id);
+
+  if(q.error)throw q.error;
+
+  planItems=q.data||[];
+
+  $('weekLabel').textContent=new Date(weekStart+'T12:00:00')
+    .toLocaleDateString('ru-RU',{day:'numeric',month:'long'})
+}
+
+$('newWeekBtn').onclick=async()=>{
+  weekStart=mondayOf(new Date(Date.now()+7*86400000));
+  openRecipeMeal=null;
+  await loadPlan();
+  renderDays();
+  renderSlots();
+  renderShopping()
+};
+
+function renderDays(){
+  $('daybar').innerHTML=days.map((d,i)=>
+    `<button class="${i===selectedDay?'active':''}" data-day="${i}">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i]}</button>`
+  ).join('');
+
+  document.querySelectorAll('[data-day]').forEach(b=>{
+    b.onclick=()=>{
+      selectedDay=+b.dataset.day;
+      openRecipeMeal=null;
+      renderDays();
+      renderSlots()
+    }
+  })
+}
 
 async function renderSlots(){
   $('dayTitle').textContent=days[selectedDay];
@@ -168,11 +628,11 @@ async function renderSlots(){
       .order('sort_order');
 
     if(error){
-      console.error('Ошибка загрузки ингредиентов:',error);
+      console.error('Ошибка загрузки ингредиентов:',error)
     }else{
       for(const ing of data||[]){
         if(!ingredientsByRecipe[ing.recipe_id]){
-          ingredientsByRecipe[ing.recipe_id]=[];
+          ingredientsByRecipe[ing.recipe_id]=[]
         }
 
         let name=ing.name.trim();
@@ -183,74 +643,149 @@ async function renderSlots(){
 
         if(match){
           name=match[1].trim();
-          if(!(amount>0)) amount=Number(match[2].replace(',','.'));
-          if(!unit||unit==='по рецепту') unit=match[3].replace(/\.$/,'');
+          if(!(amount>0))amount=Number(match[2].replace(',','.'));
+          if(!unit||unit==='по рецепту')unit=match[3].replace(/\.$/,'')
         }
 
         ingredientsByRecipe[ing.recipe_id].push(
-          amount>0 ? `${name} — ${amount} ${unit}` : name
-        );
+          amount>0?`${name} — ${amount} ${unit}`:name
+        )
       }
     }
   }
 
   $('daySlots').innerHTML=meals.map(m=>{
-    const item=planItems.find(x=>x.day_date===dateAt(selectedDay)&&x.meal_type===m);
+    const item=planItems.find(x=>
+      x.day_date===dateAt(selectedDay)&&x.meal_type===m
+    );
+
     const photo=item?.recipes?.photo_url;
     const currentId=item?.recipe_id||'';
     const ingredients=ingredientsByRecipe[currentId]||[];
+    const isOpen=openRecipeMeal===m;
+    const instructions=item?.recipes?.instructions?.trim()
+      ||'Для этого рецепта пока не добавлен текст приготовления.';
 
     const options=categoryOrder.map(category=>{
       const list=recipes.filter(r=>(r.category||'Другое')===category);
       if(!list.length)return '';
+
       return `<optgroup label="${category}">
-        ${list.map(r=>`<option value="${r.id}" ${currentId===r.id?'selected':''}>${esc(r.name)}</option>`).join('')}
-      </optgroup>`;
+        ${list.map(r=>
+          `<option value="${r.id}" ${currentId===r.id?'selected':''}>${esc(r.name)}</option>`
+        ).join('')}
+      </optgroup>`
     }).join('');
 
     return `<div class="mealrow">
-  <div>
-    <div class="mealtype">${m}</div>
-    <div class="meal-info-row ${photo?'':'no-photo'}">
-      ${photo?`<img class="meal-photo" src="${esc(photo)}" alt="" style="cursor:pointer" onclick="window.editRecipe('${currentId}')">`:''}
-      <div class="meal-info-text">
-        <div class="muted small">${esc(item?.recipes?.name||'Не выбрано')}</div>
+      <div>
+        <div class="mealtype">${m}</div>
+
+        <div class="meal-info-row ${photo?'':'no-photo'}">
+          ${currentId?`
+            <button type="button" class="meal-recipe-trigger" data-recipe-toggle="${m}">
+              ${photo?`<img class="meal-photo" src="${esc(photo)}" alt="">`:''}
+              <span class="meal-recipe-title">${esc(item?.recipes?.name||'Не выбрано')}</span>
+            </button>
+          `:`<div class="muted small">Не выбрано</div>`}
+        </div>
+
         ${ingredients.length?`
           <ul class="meal-ingredients">
             ${ingredients.map(x=>`<li>${esc(x)}</li>`).join('')}
           </ul>
         `:''}
+
+        ${isOpen&&currentId?`
+          <div class="meal-instructions">${esc(instructions)}</div>
+        `:''}
       </div>
-    </div>
-  </div>
-  <select data-slot="${m}">
-    <option value="">— Выбрать рецепт —</option>
-    ${options}
-  </select>
-  <button class="button-secondary save-small" data-save-slot="${m}" title="Сохранить">✓</button>
-</div>`;
-    }).join('');
+
+      <select data-slot="${m}">
+        <option value="">— Выбрать рецепт —</option>
+        ${options}
+      </select>
+
+      <button class="button-secondary save-small" data-save-slot="${m}" title="Сохранить">✓</button>
+    </div>`
+  }).join('');
+
+  document.querySelectorAll('[data-recipe-toggle]').forEach(button=>{
+    button.onclick=()=>{
+      openRecipeMeal=openRecipeMeal===button.dataset.recipeToggle
+        ?null
+        :button.dataset.recipeToggle;
+      renderSlots()
+    }
+  });
 
   document.querySelectorAll('[data-slot]').forEach(select=>{
     select.onchange=()=>{
-      const button=document.querySelector(`[data-save-slot="${select.dataset.slot}"]`);
+      const button=document.querySelector(
+        `[data-save-slot="${select.dataset.slot}"]`
+      );
       button.classList.toggle(
         'is-dirty',
-        select.value!==planItems.find(x=>x.day_date===dateAt(selectedDay)&&x.meal_type===select.dataset.slot)?.recipe_id
-      );
-    };
+        select.value!==planItems.find(x=>
+          x.day_date===dateAt(selectedDay)&&x.meal_type===select.dataset.slot
+        )?.recipe_id
+      )
+    }
   });
 
- document.querySelectorAll('[data-save-slot]').forEach(b=>{
-    b.onclick=()=>saveSlot(b.dataset.saveSlot);
-  });
+  document.querySelectorAll('[data-save-slot]').forEach(b=>{
+    b.onclick=()=>saveSlot(b.dataset.saveSlot)
+  })
 }
 
+async function saveSlot(meal){
+  const recipeId=document.querySelector(`[data-slot="${meal}"]`).value;
+  const old=planItems.find(x=>
+    x.day_date===dateAt(selectedDay)&&x.meal_type===meal
+  );
 
+  if(!recipeId&&old){
+    const {error}=await sb.from('meal_plan_items').delete().eq('id',old.id);
+    if(error){
+      msg('menuMessage',error.message,'error');
+      return
+    }
+  }else if(recipeId&&old){
+    const {error}=await sb.from('meal_plan_items')
+      .update({recipe_id:recipeId})
+      .eq('id',old.id);
+    if(error){
+      msg('menuMessage',error.message,'error');
+      return
+    }
+  }else if(recipeId){
+    const {error}=await sb.from('meal_plan_items').insert({
+      meal_plan_id:plan.id,
+      recipe_id:recipeId,
+      day_date:dateAt(selectedDay),
+      meal_type:meal
+    });
+    if(error){
+      msg('menuMessage',error.message,'error');
+      return
+    }
+  }
 
+  await loadPlan();
+  renderSlots();
+  renderShopping();
+  msg('menuMessage','Сохранено в облаке.','success')
+}
 
-async function saveSlot(meal){const recipeId=document.querySelector(`[data-slot="${meal}"]`).value;const old=planItems.find(x=>x.day_date===dateAt(selectedDay)&&x.meal_type===meal);if(!recipeId&&old){const {error}=await sb.from('meal_plan_items').delete().eq('id',old.id);if(error){msg('menuMessage',error.message,'error');return}}else if(recipeId&&old){const {error}=await sb.from('meal_plan_items').update({recipe_id:recipeId}).eq('id',old.id);if(error){msg('menuMessage',error.message,'error');return}}else if(recipeId){const {error}=await sb.from('meal_plan_items').insert({meal_plan_id:plan.id,recipe_id:recipeId,day_date:dateAt(selectedDay),meal_type:meal});if(error){msg('menuMessage',error.message,'error');return}}await loadPlan();renderSlots();renderShopping();msg('menuMessage','Сохранено в облаке.','success')}
-function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function esc(s=''){
+  return String(s).replace(/[&<>"']/g,c=>({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  }[c]))
+}
 
 async function findRecipePhoto(recipe){
   const api='https://commons.wikimedia.org/w/api.php';
@@ -268,10 +803,11 @@ async function findRecipePhoto(recipe){
   });
 
   const response=await fetch(`${api}?${params}`);
-  if(!response.ok) throw new Error('Ошибка поиска');
+  if(!response.ok)throw new Error('Ошибка поиска');
+
   const data=await response.json();
   const pages=Object.values(data.query?.pages||{});
-  return pages[0]?.imageinfo?.[0]?.thumburl||null;
+  return pages[0]?.imageinfo?.[0]?.thumburl||null
 }
 
 $('autoPhotosBtn').onclick=async()=>{
@@ -280,7 +816,7 @@ $('autoPhotosBtn').onclick=async()=>{
 
   if(!missing.length){
     msg('importMessage','У всех рецептов уже есть фотографии.');
-    return;
+    return
   }
 
   btn.disabled=true;
@@ -296,7 +832,7 @@ $('autoPhotosBtn').onclick=async()=>{
         const photo=await findRecipePhoto(recipe);
         if(!photo){
           skipped++;
-          continue;
+          continue
         }
 
         const {error}=await sb.from('recipes')
@@ -304,32 +840,59 @@ $('autoPhotosBtn').onclick=async()=>{
           .eq('id',recipe.id)
           .eq('user_id',user.id);
 
-        if(error) throw error;
+        if(error)throw error;
 
         recipe.photo_url=photo;
-        found++;
+        found++
       }catch(e){
         console.error('Фото не найдено:',recipe.name,e);
-        skipped++;
+        skipped++
       }
     }
 
     renderRecipes();
     renderSlots();
-    msg('importMessage',`Готово! Найдено фотографий: ${found}. Не удалось найти: ${skipped}.`,'success');
+    msg('importMessage',`Готово! Найдено фотографий: ${found}. Не удалось найти: ${skipped}.`,'success')
   }finally{
-    btn.disabled=false;
+    btn.disabled=false
   }
 };
- function renderRecipes(){$('recipeList').innerHTML=recipes.map(r=>`<article class="recipe-card">${r.photo_url?`<img src="${r.photo_url}" alt="">`:''}<h3>${esc(r.name)}</h3><div class="muted">${esc(r.category||'Рецепт')} · ${Number(r.calories||0)} ккал</div><p class="small">${esc(r.description||'')}</p><div class="actions"><button class="button-secondary" data-edit="${r.id}">Изменить</button><button class="button-danger" data-delete="${r.id}">Удалить</button></div></article>`).join('')||'<p class="muted">Пока рецептов нет. Можно перенести исходное меню или добавить первый рецепт.</p>';document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editRecipe(b.dataset.edit));document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteRecipe(b.dataset.delete))}
-$('addRecipeBtn').onclick=()=>openForm();$('cancelRecipeBtn').onclick=()=>{$('recipeForm').classList.add('hidden')};
+
+function renderRecipes(){
+  $('recipeList').innerHTML=recipes.map(r=>
+    `<article class="recipe-card">
+      ${r.photo_url?`<img src="${r.photo_url}" alt="">`:''}
+      <h3>${esc(r.name)}</h3>
+      <div class="muted">${esc(r.category||'Рецепт')} · ${Number(r.calories||0)} ккал</div>
+      <p class="small">${esc(r.description||'')}</p>
+      <div class="actions">
+        <button class="button-secondary" data-edit="${r.id}">Изменить</button>
+        <button class="button-danger" data-delete="${r.id}">Удалить</button>
+      </div>
+    </article>`
+  ).join('')||'<p class="muted">Пока рецептов нет. Можно перенести исходное меню или добавить первый рецепт.</p>';
+
+  document.querySelectorAll('[data-edit]').forEach(b=>
+    b.onclick=()=>editRecipe(b.dataset.edit)
+  );
+  document.querySelectorAll('[data-delete]').forEach(b=>
+    b.onclick=()=>deleteRecipe(b.dataset.delete)
+  )
+}
+
+$('addRecipeBtn').onclick=()=>openForm();
+
+$('cancelRecipeBtn').onclick=()=>{
+  $('recipeForm').classList.add('hidden')
+};
+
 function openForm(r=null){
   document.querySelectorAll('.tab').forEach(b=>{
-    b.classList.toggle('active',b.dataset.tab==='recipes');
+    b.classList.toggle('active',b.dataset.tab==='recipes')
   });
 
   document.querySelectorAll('.panel').forEach(p=>{
-    p.classList.toggle('active',p.id==='recipes');
+    p.classList.toggle('active',p.id==='recipes')
   });
 
   editing=!!r;
@@ -343,20 +906,21 @@ function openForm(r=null){
   $('rServings').value=r?.servings||1;
 
   for(const k of ['Calories','Protein','Fat','Carbs','Fiber']){
-    $('r'+k).value=r?.[k.toLowerCase()]??'';
+    $('r'+k).value=r?.[k.toLowerCase()]??''
   }
 
   $('rPhoto').value='';
   $('rIngredients').value='';
   msg('recipeFormMessage','');
 
-  if(r) loadIngredients(r.id);
+  if(r)loadIngredients(r.id);
 
   $('recipeForm').scrollIntoView({
     behavior:'smooth',
     block:'start'
-  });
+  })
 }
+
 async function loadIngredients(id){
   const {data,error}=await sb.from('recipe_ingredients')
     .select('*')
@@ -365,7 +929,7 @@ async function loadIngredients(id){
 
   if(error){
     msg('recipeFormMessage',error.message,'error');
-    return;
+    return
   }
 
   $('rIngredients').value=(data||[]).map(x=>{
@@ -377,13 +941,15 @@ async function loadIngredients(id){
 
     if(match){
       name=match[1].trim();
-      if(!(amount>0)) amount=Number(match[2].replace(',','.'));
-      if(!unit||unit==='по рецепту') unit=match[3].replace(/\.$/,'');
+      if(!(amount>0))amount=Number(match[2].replace(',','.'));
+      if(!unit||unit==='по рецепту')unit=match[3].replace(/\.$/,'')
     }
 
-    return amount>0 ? `${name} — ${amount} ${unit}` : name;
-  }).join('\n');
-}function parseIngredients(text){
+    return amount>0?`${name} — ${amount} ${unit}`:name
+  }).join('\n')
+}
+
+function parseIngredients(text){
   return text.split('\n')
     .map(line=>line.trim())
     .filter(Boolean)
@@ -396,7 +962,7 @@ async function loadIngredients(id){
         const p=line.split('|').map(x=>x.trim());
         name=p[0];
         amount=Number(p[1])||0;
-        unit=p[2]||'по рецепту';
+        unit=p[2]||'по рецепту'
       }
 
       const match=name.match(/^(.+?)\s*[—–-]?\s*(\d+(?:[.,]\d+)?)\s*(шт\.?|гр?\.?|кг|мл|л)$/i);
@@ -404,36 +970,204 @@ async function loadIngredients(id){
       if(match){
         name=match[1].trim();
         amount=Number(match[2].replace(',','.'));
-        unit=match[3].replace(/\.$/,'');
+        unit=match[3].replace(/\.$/,'')
       }
 
-      return {name,amount,unit,sort_order:i};
-    });
+      return {name,amount,unit,sort_order:i}
+    })
 }
-$('saveRecipeBtn').onclick=async()=>{const name=$('rName').value.trim();if(!name){msg('recipeFormMessage','Укажи название рецепта.','error');return}msg('recipeFormMessage','Сохраняю…');let photo_url=null;const file=$('rPhoto').files[0];if(file){const ext=file.name.split('.').pop().toLowerCase();const path=`${user.id}/${crypto.randomUUID()}.${ext}`;const up=await sb.storage.from('recipe-photos').upload(path,file,{upsert:false,contentType:file.type});if(up.error){msg('recipeFormMessage','Не удалось загрузить фото: '+up.error.message,'error');return}photo_url=sb.storage.from('recipe-photos').getPublicUrl(path).data.publicUrl}const payload={user_id:user.id,name,category:$('rCategory').value,description:$('rDescription').value,instructions:$('rInstructions').value,servings:Number($('rServings').value)||1,calories:Number($('rCalories').value)||0,protein:Number($('rProtein').value)||0,fat:Number($('rFat').value)||0,carbs:Number($('rCarbs').value)||0,fiber:Number($('rFiber').value)||0};if(photo_url)payload.photo_url=photo_url;let id=$('recipeId').value;let res=id?await sb.from('recipes').update(payload).eq('id',id).select().single():await sb.from('recipes').insert(payload).select().single();if(res.error){msg('recipeFormMessage',res.error.message,'error');return}id=res.data.id;const del=await sb.from('recipe_ingredients').delete().eq('recipe_id',id);if(del.error){msg('recipeFormMessage',del.error.message,'error');return}const ingredients=parseIngredients($('rIngredients').value).map(x=>({...x,recipe_id:id}));if(ingredients.length){const ins=await sb.from('recipe_ingredients').insert(ingredients);if(ins.error){msg('recipeFormMessage',ins.error.message,'error');return}}$('recipeForm').classList.add('hidden');await loadRecipes();renderSlots();msg('importMessage','Рецепт сохранён.','success')};
+
+$('saveRecipeBtn').onclick=async()=>{
+  const name=$('rName').value.trim();
+
+  if(!name){
+    msg('recipeFormMessage','Укажи название рецепта.','error');
+    return
+  }
+
+  msg('recipeFormMessage','Сохраняю…');
+
+  let photo_url=null;
+  const file=$('rPhoto').files[0];
+
+  if(file){
+    const ext=file.name.split('.').pop().toLowerCase();
+    const path=`${user.id}/${crypto.randomUUID()}.${ext}`;
+
+    const up=await sb.storage.from('recipe-photos').upload(path,file,{
+      upsert:false,
+      contentType:file.type
+    });
+
+    if(up.error){
+      msg('recipeFormMessage','Не удалось загрузить фото: '+up.error.message,'error');
+      return
+    }
+
+    photo_url=sb.storage.from('recipe-photos').getPublicUrl(path).data.publicUrl
+  }
+
+  const payload={
+    user_id:user.id,
+    name,
+    category:$('rCategory').value,
+    description:$('rDescription').value,
+    instructions:$('rInstructions').value,
+    servings:Number($('rServings').value)||1,
+    calories:Number($('rCalories').value)||0,
+    protein:Number($('rProtein').value)||0,
+    fat:Number($('rFat').value)||0,
+    carbs:Number($('rCarbs').value)||0,
+    fiber:Number($('rFiber').value)||0
+  };
+
+  if(photo_url)payload.photo_url=photo_url;
+
+  let id=$('recipeId').value;
+
+  let res=id
+    ?await sb.from('recipes').update(payload).eq('id',id).select().single()
+    :await sb.from('recipes').insert(payload).select().single();
+
+  if(res.error){
+    msg('recipeFormMessage',res.error.message,'error');
+    return
+  }
+
+  id=res.data.id;
+
+  const del=await sb.from('recipe_ingredients').delete().eq('recipe_id',id);
+
+  if(del.error){
+    msg('recipeFormMessage',del.error.message,'error');
+    return
+  }
+
+  const ingredients=parseIngredients($('rIngredients').value)
+    .map(x=>({...x,recipe_id:id}));
+
+  if(ingredients.length){
+    const ins=await sb.from('recipe_ingredients').insert(ingredients);
+    if(ins.error){
+      msg('recipeFormMessage',ins.error.message,'error');
+      return
+    }
+  }
+
+  $('recipeForm').classList.add('hidden');
+  await loadRecipes();
+  renderSlots();
+  msg('importMessage','Рецепт сохранён.','success')
+};
+
 window.editRecipe=function(id){
   const r=recipes.find(x=>x.id===id);
-  if(r)openForm(r);
+  if(r)openForm(r)
 };
-async function deleteRecipe(id){if(!confirm('Удалить рецепт? Если он уже добавлен в меню, удаление может быть запрещено.'))return;const {error}=await sb.from('recipes').delete().eq('id',id);if(error){alert(error.message);return}await loadRecipes();renderSlots()}
-$('importBtn').onclick=async()=>{if(!confirm('Перенести исходные 28 блюд в базу рецептов и заполнить ими меню текущей недели? Уже существующие рецепты и заполненные ячейки не дублируются.'))return;msg('importMessage','Переношу блюда и заполняю меню…');let added=0,skipped=0,filled=0;for(let di=0;di<days.length;di++){const day=days[di];for(let mi=0;mi<legacy[day].length;mi++){const [cat,name,description]=legacy[day][mi];let recipe=recipes.find(r=>r.name===name);if(!recipe){const ins=await sb.from('recipes').insert({user_id:user.id,name,category:cat,description,instructions:'',servings:1}).select().single();if(ins.error){msg('importMessage',`Ошибка при переносе «${name}»: ${ins.error.message}`,'error');return}recipe=ins.data;recipes.push(recipe);added++}else skipped++;const already=planItems.find(x=>x.day_date===dateAt(di)&&x.meal_type===cat);if(!already){const put=await sb.from('meal_plan_items').insert({meal_plan_id:plan.id,recipe_id:recipe.id,day_date:dateAt(di),meal_type:cat,sort_order:mi});if(put.error){msg('importMessage',`Рецепт «${name}» сохранён, но не удалось добавить его в меню: ${put.error.message}`,'error');return}filled++}}}await loadRecipes();await loadPlan();renderDays();renderSlots();renderShopping();msg('importMessage',`Готово: новых рецептов ${added}, уже существовало ${skipped}; заполнено ячеек меню: ${filled}. Исходный состав сохранён в описании. Для автоматического списка покупок ингредиенты нужно будет структурировать в карточках рецептов.`,'success')};
+
+async function deleteRecipe(id){
+  if(!confirm('Удалить рецепт? Если он уже добавлен в меню, удаление может быть запрещено.'))return;
+
+  const {error}=await sb.from('recipes').delete().eq('id',id);
+
+  if(error){
+    alert(error.message);
+    return
+  }
+
+  await loadRecipes();
+  renderSlots()
+}
+
+$('importBtn').onclick=async()=>{
+  if(!confirm('Перенести исходные 28 блюд в базу рецептов и заполнить ими меню текущей недели? Уже существующие рецепты и заполненные ячейки не дублируются.'))return;
+
+  msg('importMessage','Переношу блюда и заполняю меню…');
+
+  let added=0,skipped=0,filled=0;
+
+  for(let di=0;di<days.length;di++){
+    const day=days[di];
+
+    for(let mi=0;mi<legacy[day].length;mi++){
+      const [cat,name,description]=legacy[day][mi];
+
+      let recipe=recipes.find(r=>r.name===name);
+
+      if(!recipe){
+        const ins=await sb.from('recipes').insert({
+          user_id:user.id,
+          name,
+          category:cat,
+          description,
+          instructions:'',
+          servings:1
+        }).select().single();
+
+        if(ins.error){
+          msg('importMessage',`Ошибка при переносе «${name}»: ${ins.error.message}`,'error');
+          return
+        }
+
+        recipe=ins.data;
+        recipes.push(recipe);
+        added++
+      }else{
+        skipped++
+      }
+
+      const already=planItems.find(x=>
+        x.day_date===dateAt(di)&&x.meal_type===cat
+      );
+
+      if(!already){
+        const put=await sb.from('meal_plan_items').insert({
+          meal_plan_id:plan.id,
+          recipe_id:recipe.id,
+          day_date:dateAt(di),
+          meal_type:cat,
+          sort_order:mi
+        });
+
+        if(put.error){
+          msg('importMessage',`Рецепт «${name}» сохранён, но не удалось добавить его в меню: ${put.error.message}`,'error');
+          return
+        }
+
+        filled++
+      }
+    }
+  }
+
+  await loadRecipes();
+  await loadPlan();
+  renderDays();
+  renderSlots();
+  renderShopping();
+
+  msg('importMessage',`Готово: новых рецептов ${added}, уже существовало ${skipped}; заполнено ячеек меню: ${filled}. Исходный состав сохранён в описании. Для автоматического списка покупок ингредиенты нужно будет структурировать в карточках рецептов.`,'success')
+};
+
 async function renderShopping(){
   if(!plan)return;
 
   const ids=planItems.map(x=>x.recipe_id);
+
   if(!ids.length){
     $('shoppingList').innerHTML='<p class="muted">В меню пока нет выбранных блюд.</p>';
-    return;
+    return
   }
 
   const counts={};
-  for(const id of ids) counts[id]=(counts[id]||0)+1;
+  for(const id of ids)counts[id]=(counts[id]||0)+1;
 
-  const {data,error}=await sb.from('recipe_ingredients').select('*').in('recipe_id',ids);
+  const {data,error}=await sb.from('recipe_ingredients')
+    .select('*')
+    .in('recipe_id',ids);
 
   if(error){
     $('shoppingList').textContent=error.message;
-    return;
+    return
   }
 
   const grouped={};
@@ -447,29 +1181,55 @@ async function renderShopping(){
 
     if(match){
       name=match[1].trim();
-      if(!(amount>0)) amount=parseFloat(match[2].replace(',','.'));
-      if(!unit) unit=match[3].replace(/\.$/,'');
+      if(!(amount>0))amount=parseFloat(match[2].replace(',','.'));
+      if(!unit)unit=match[3].replace(/\.$/,'')
     }
 
     const multiplier=counts[ing.recipe_id]||1;
     const key=(name+'|'+unit).toLowerCase();
 
     if(!grouped[key]){
-      grouped[key]={name,unit,amount:0,hasAmount:true};
+      grouped[key]={name,unit,amount:0,hasAmount:true}
     }
 
     if(amount>0){
-      grouped[key].amount+=amount*multiplier;
+      grouped[key].amount+=amount*multiplier
     }else{
-      grouped[key].hasAmount=false;
+      grouped[key].hasAmount=false
     }
   }
 
-  const list=Object.values(grouped).sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+  const list=Object.values(grouped)
+    .sort((a,b)=>a.name.localeCompare(b.name,'ru'));
 
   $('shoppingList').innerHTML=list.length
-    ? `<div class="card">${list.map(x=>`<label class="shopping-item"><input type="checkbox"><span>${esc(x.name)} — ${x.hasAmount&&x.amount?Number(x.amount.toFixed(2))+' '+esc(x.unit):'количество уточнить'}</span></label>`).join('')}</div>`
-    : '<p class="muted">В выбранных рецептах пока нет структурированных ингредиентов. Добавь их в карточках рецептов — и они появятся здесь.</p>';
-}document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));if(b.dataset.tab==='shopping')renderShopping()});
-sessionCheck().catch(e=>{console.error(e);msg('authMessage','Не удалось загрузить приложение: '+e.message,'error')});
-</script></body></html>
+    ?`<div class="card">${list.map(x=>
+      `<label class="shopping-item">
+        <input type="checkbox">
+        <span>${esc(x.name)} — ${x.hasAmount&&x.amount?Number(x.amount.toFixed(2))+' '+esc(x.unit):'количество уточнить'}</span>
+      </label>`
+    ).join('')}</div>`
+    :'<p class="muted">В выбранных рецептах пока нет структурированных ингредиентов. Добавь их в карточках рецептов — и они появятся здесь.</p>'
+}
+
+document.querySelectorAll('.tab').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>
+      x.classList.toggle('active',x===b)
+    );
+
+    document.querySelectorAll('.panel').forEach(x=>
+      x.classList.toggle('active',x.id===b.dataset.tab)
+    );
+
+    if(b.dataset.tab==='shopping')renderShopping()
+  }
+});
+
+sessionCheck().catch(e=>{
+  console.error(e);
+  msg('authMessage','Не удалось загрузить приложение: '+e.message,'error')
+});
+</script>
+</body>
+</html>
