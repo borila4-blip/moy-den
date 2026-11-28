@@ -208,24 +208,23 @@ function parseIngredients(text){
     .map(line=>line.trim())
     .filter(Boolean)
     .map((line,i)=>{
-      let name='', amount=0, unit='по рецепту';
+      let name=line;
+      let amount=0;
+      let unit='по рецепту';
 
-      const parts=line.split('|').map(x=>x.trim());
-
-      if(parts.length>=2){
-        name=parts[0];
-        amount=Number(parts[1])||0;
-        unit=parts[2]||'по рецепту';
+      if(line.includes('|')){
+        const p=line.split('|').map(x=>x.trim());
+        name=p[0];
+        amount=Number(p[1])||0;
+        unit=p[2]||'по рецепту';
       }
 
-      if(!amount || unit==='по рецепту'){
-        const match=name.match(/^(.+?)\s*[—–-]?\s*(\d+(?:[.,]\d+)?)\s*(шт\.?|г|гр\.?|кг|мл|л)$/i);
+      const match=name.match(/^(.+?)\s*[—–-]?\s*(\d+(?:[.,]\d+)?)\s*(шт\.?|гр?\.?|кг|мл|л)$/i);
 
-        if(match){
-          name=match[1].trim();
-          amount=Number(match[2].replace(',','.'));
-          unit=match[3].replace(/\.$/,'');
-        }
+      if(match){
+        name=match[1].trim();
+        amount=Number(match[2].replace(',','.'));
+        unit=match[3].replace(/\.$/,'');
       }
 
       return {name,amount,unit,sort_order:i};
