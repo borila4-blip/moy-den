@@ -202,8 +202,33 @@ $('addRecipeBtn').onclick=()=>openForm();$('cancelRecipeBtn').onclick=()=>{$('re
 function openForm(r=null){editing=!!r;$('recipeForm').classList.remove('hidden');$('formTitle').textContent=r?'Изменить рецепт':'Новый рецепт';$('recipeId').value=r?.id||'';$('rName').value=r?.name||'';$('rCategory').value=r?.category||'Завтрак';$('rDescription').value=r?.description||'';$('rInstructions').value=r?.instructions||'';$('rServings').value=r?.servings||1;for(const k of ['Calories','Protein','Fat','Carbs','Fiber'])$('r'+k).value=r?.[k.toLowerCase()]??'';$('rPhoto').value='';$('rIngredients').value='';msg('recipeFormMessage','');if(r)loadIngredients(r.id);
 if(r) $('recipeForm').scrollIntoView({behavior:'smooth',block:'start'});
 }
-async function loadIngredients(id){const {data,error}=await sb.from('recipe_ingredients').select('*').eq('recipe_id',id).order('sort_order');if(error){msg('recipeFormMessage',error.message,'error');return}$('rIngredients').value=(data||[]).map(x=>`${x.name} | ${x.amount} | ${x.unit}`).join('\n')}
-function parseIngredients(text){
+async function loadIngredients(id){
+  const {data,error}=await sb.from('recipe_ingredients')
+    .select('*')
+    .eq('recipe_id',id)
+    .order('sort_order');
+
+  if(error){
+    msg('recipeFormMessage',error.message,'error');
+    return;
+  }
+
+  $('rIngredients').value=(data||[]).map(x=>{
+    let name=x.name.trim();
+    let amount=Number(x.amount);
+    let unit=x.unit||'';
+
+    const match=name.match(/^(.+?)\s+(\d+(?:[.,]\d+)?)\s*(шт\.?|гр?\.?|кг|мл|л)$/i);
+
+    if(match){
+      name=match[1].trim();
+      if(!(amount>0)) amount=Number(match[2].replace(',','.'));
+      if(!unit||unit==='по рецепту') unit=match[3].replace(/\.$/,'');
+    }
+
+    return amount>0 ? `${name} — ${amount} ${unit}` : name;
+  }).join('\n');
+}function parseIngredients(text){
   return text.split('\n')
     .map(line=>line.trim())
     .filter(Boolean)
