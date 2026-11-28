@@ -241,8 +241,15 @@ async function renderSlots(){
     };
   });
 
-  document.querySelectorAll('[data-save-slot]').forEach(b=>{
+ document.querySelectorAll('[data-save-slot]').forEach(b=>{
     b.onclick=()=>saveSlot(b.dataset.saveSlot);
+  });
+
+  document.querySelectorAll('[data-recipe-photo]').forEach(img=>{
+    img.onclick=()=>{
+      const recipe=recipes.find(r=>r.id===img.dataset.recipePhoto);
+      if(recipe) openForm(recipe);
+    };
   });
 }
 
