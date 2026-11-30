@@ -946,27 +946,56 @@ $('autoPhotosBtn').onclick=async()=>{
   }
 };
 
+
 function renderRecipes(){
-  $('recipeList').innerHTML=recipes.map(r=>
-    `<article class="recipe-card">
-      ${r.photo_url?`<img src="${r.photo_url}" alt="">`:''}
-      <h3>${esc(r.name)}</h3>
-      <div class="muted">${esc(r.category||'Рецепт')} · ${Number(r.calories||0)} ккал</div>
-      <p class="small">${esc(r.description||'')}</p>
-      <div class="actions">
-        <button class="button-secondary" data-edit="${r.id}">Изменить</button>
-        <button class="button-danger" data-delete="${r.id}">Удалить</button>
-      </div>
-    </article>`
-  ).join('')||'<p class="muted">Пока рецептов нет. Можно перенести исходное меню или добавить первый рецепт.</p>';
+  const categoryOrder=['Завтрак','Обед','Ужин','Перекус','Другое'];
+
+  const categories=[...new Set(
+    recipes.map(r=>r.category||'Другое')
+  )].sort((a,b)=>{
+    const ai=categoryOrder.indexOf(a);
+    const bi=categoryOrder.indexOf(b);
+
+    if(ai===-1&&bi===-1)return a.localeCompare(b,'ru');
+    if(ai===-1)return 1;
+    if(bi===-1)return -1;
+    return ai-bi;
+  });
+
+  $('recipeList').innerHTML=recipes.length
+    ?categories.map(category=>`
+      <section class="recipe-category">
+        <h2 class="recipe-category-title">${esc(category)}</h2>
+
+        <div class="recipe-category-grid">
+          ${recipes
+            .filter(r=>(r.category||'Другое')===category)
+            .map(r=>`
+              <article class="recipe-card">
+                ${r.photo_url?`<img src="${esc(r.photo_url)}" alt="">`:''}
+                <h3>${esc(r.name)}</h3>
+                <div class="muted">${Number(r.calories||0)} ккал</div>
+                <p class="small">${esc(r.description||'')}</p>
+                <div class="actions">
+                  <button class="button-secondary" data-edit="${r.id}">Изменить</button>
+                  <button class="button-danger" data-delete="${r.id}">Удалить</button>
+                </div>
+              </article>
+            `).join('')}
+        </div>
+      </section>
+    `).join('')
+    :'<p class="muted">Пока рецептов нет. Можно перенести исходное меню или добавить первый рецепт.</p>';
 
   document.querySelectorAll('[data-edit]').forEach(b=>
     b.onclick=()=>editRecipe(b.dataset.edit)
   );
+
   document.querySelectorAll('[data-delete]').forEach(b=>
     b.onclick=()=>deleteRecipe(b.dataset.delete)
-  )
+  );
 }
+
 
 $('addRecipeBtn').onclick=()=>openForm();
 
