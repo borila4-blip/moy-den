@@ -1264,7 +1264,24 @@ $('importBtn').onclick=async()=>{
 
   msg('importMessage',`Готово: новых рецептов ${added}, уже существовало ${skipped}; заполнено ячеек меню: ${filled}. Исходный состав сохранён в описании. Для автоматического списка покупок ингредиенты нужно будет структурировать в карточках рецептов.`,'success')
 };
+function normalizeShoppingName(name){
+  const key=name
+    .toLocaleLowerCase('ru')
+    .replace(/ё/g,'е')
+    .replace(/(\d),(\d)/g,'$1.$2')
+    .replace(/\s+/g,' ')
+    .trim();
 
+  const aliases={
+    'молоко':'Молоко',
+    'молоко безлактозное':'Молоко',
+    'безлактозное молоко':'Молоко',
+    'молоко безлактозное 1.8%':'Молоко',
+    'безлактозное молоко 1.8%':'Молоко'
+  };
+
+  return aliases[key]||name.trim();
+}
 async function renderShopping(){
   if(!plan)return;
 
@@ -1302,6 +1319,7 @@ async function renderShopping(){
       if(!unit)unit=match[3].replace(/\.$/,'')
     }
 
+    name=normalizeShoppingName(name);
     const multiplier=counts[ing.recipe_id]||1;
     const key=(name+'|'+unit).toLowerCase();
 
