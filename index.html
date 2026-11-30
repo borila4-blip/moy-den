@@ -325,9 +325,12 @@ button{
 
 <section id="menu" class="panel active">
   <div class="topline">
-    <h2>Меню на неделю</h2>
-    <button id="newWeekBtn" class="button-secondary">Создать неделю</button>
+  <h2>Меню на неделю</h2>
+  <div class="actions">
+    <button id="prevWeekBtn" class="button-secondary">← Предыдущая</button>
+    <button id="newWeekBtn" class="button-secondary">Следующая →</button>
   </div>
+</div>
   <div class="notice">Выбирай рецепт для каждого приёма пищи. Из выбранных рецептов будет собираться список покупок. Старое меню можно перенести кнопкой импорта в разделе «Рецепты».</div>
   <div class="daybar" id="daybar"></div>
   <div class="card">
@@ -605,14 +608,27 @@ async function loadPlan(){
     .toLocaleDateString('ru-RU',{day:'numeric',month:'long'})
 }
 
-$('newWeekBtn').onclick=async()=>{
-  weekStart=mondayOf(new Date(Date.now()+7*86400000));
+async function changeWeek(offset){
+  const d=new Date(weekStart+'T12:00:00');
+  d.setDate(d.getDate()+offset*7);
+
+  weekStart=d.toISOString().slice(0,10);
+  selectedDay=0;
   openRecipeMeal=null;
-  await loadPlan();
-  renderDays();
-  renderSlots();
-  renderShopping()
-};
+
+  try{
+    await loadPlan();
+    renderDays();
+    renderSlots();
+    renderShopping();
+    msg('menuMessage','');
+  }catch(e){
+    msg('menuMessage','Ошибка загрузки меню: '+e.message,'error');
+  }
+}
+
+$('prevWeekBtn').onclick=()=>changeWeek(-1);
+$('newWeekBtn').onclick=()=>changeWeek(1);
 
 function renderDays(){
   $('daybar').innerHTML=days.map((d,i)=>
