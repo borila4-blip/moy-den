@@ -645,12 +645,14 @@ function renderDays(){
   })
 }
 
+
 async function renderSlots(){
   $('dayTitle').textContent=days[selectedDay];
 
   const categoryOrder=['Завтрак','Обед','Ужин','Перекус','Другое'];
+  const dayItems=planItems.filter(x=>x.day_date===dateAt(selectedDay));
 
-  const recipeIds=[...new Set(planItems.map(x=>x.recipe_id))];
+  const recipeIds=[...new Set(dayItems.map(x=>x.recipe_id))];
   let ingredientsByRecipe={};
 
   if(recipeIds.length){
@@ -660,11 +662,11 @@ async function renderSlots(){
       .order('sort_order');
 
     if(error){
-      console.error('Ошибка загрузки ингредиентов:',error)
+      console.error('Ошибка загрузки ингредиентов:',error);
     }else{
       for(const ing of data||[]){
         if(!ingredientsByRecipe[ing.recipe_id]){
-          ingredientsByRecipe[ing.recipe_id]=[]
+          ingredientsByRecipe[ing.recipe_id]=[];
         }
 
         let name=ing.name.trim();
@@ -676,70 +678,82 @@ async function renderSlots(){
         if(match){
           name=match[1].trim();
           if(!(amount>0))amount=Number(match[2].replace(',','.'));
-          if(!unit||unit==='по рецепту')unit=match[3].replace(/\.$/,'')
+          if(!unit||unit==='по рецепту')unit=match[3].replace(/\.$/,'');
         }
 
         ingredientsByRecipe[ing.recipe_id].push(
           amount>0?`${name} — ${amount} ${unit}`:name
-        )
+        );
       }
     }
   }
 
   $('daySlots').innerHTML=meals.map(m=>{
-    const item=planItems.find(x=>
-      x.day_date===dateAt(selectedDay)&&x.meal_type===m
-    );
-
-    const photo=item?.recipes?.photo_url;
-    const currentId=item?.recipe_id||'';
-    const ingredients=ingredientsByRecipe[currentId]||[];
-    const isOpen=openRecipeMeal===m;
-    const instructions=item?.recipes?.instructions?.trim()
-      ||'Для этого рецепта пока не добавлен текст приготовления.';
+    const items=dayItems
+      .filter(x=>x.meal_type===m)
+      .sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));
 
     const options=categoryOrder.map(category=>{
-      const list=recipes.filter(r=>(r.category||'Другое')===category);
+      const list=recipes.filter(r=>
+        (r.category||'Другое')===category &&
+        !items.some(x=>x.recipe_id===r.id)
+      );
+
       if(!list.length)return '';
 
       return `<optgroup label="${category}">
         ${list.map(r=>
-          `<option value="${r.id}" ${currentId===r.id?'selected':''}>${esc(r.name)}</option>`
+          `<option value="${r.id}">${esc(r.name)}</option>`
         ).join('')}
-      </optgroup>`
+      </optgroup>`;
     }).join('');
 
     return `<div class="mealrow">
       <div>
         <div class="mealtype">${m}</div>
 
-        <div class="meal-info-row ${photo?'':'no-photo'}">
-          ${currentId?`
-            <button type="button" class="meal-recipe-trigger" data-recipe-toggle="${m}">
-              ${photo?`<img class="meal-photo" src="${esc(photo)}" alt="">`:''}
-              <span class="meal-recipe-title">${esc(item?.recipes?.name||'Не выбрано')}</span>
-            </button>
-          `:`<div class="muted small">Не выбрано</div>`}
-        </div>
+        ${items.length?items.map(item=>{
+          const recipe=item.recipes;
+          const photo=recipe?.photo_url;
+          const ingredients=ingredientsByRecipe[item.recipe_id]||[];
+          const isOpen=openRecipeMeal===item.id;
+          const instructions=recipe?.instructions?.trim()
+            ||'Для этого рецепта пока не добавлен текст приготовления.';
 
-        ${ingredients.length?`
-          <ul class="meal-ingredients">
-            ${ingredients.map(x=>`<li>${esc(x)}</li>`).join('')}
-          </ul>
-        `:''}
+          return `<div style="padding:10px 0;border-top:1px solid #f0ece6">
+            <div style="display:flex;gap:8px;align-items:flex-start">
+              <button type="button"
+                class="meal-recipe-trigger"
+                data-recipe-toggle="${item.id}">
+                ${photo?`<img class="meal-photo" src="${esc(photo)}" alt="">`:''}
+                <span class="meal-recipe-title">${esc(recipe?.name||'Блюдо')}</span>
+              </button>
 
-        ${isOpen&&currentId?`
-          <div class="meal-instructions">${esc(instructions)}</div>
-        `:''}
+              <button class="button-danger save-small"
+                data-remove-item="${item.id}"
+                title="Убрать из меню">×</button>
+            </div>
+
+            ${ingredients.length?`
+              <ul class="meal-ingredients">
+                ${ingredients.map(x=>`<li>${esc(x)}</li>`).join('')}
+              </ul>
+            `:''}
+
+            ${isOpen?`
+              <div class="meal-instructions">${esc(instructions)}</div>
+            `:''}
+          </div>`;
+        }).join(''):'<div class="muted small" style="padding:10px 0">Пока нет блюд</div>'}
       </div>
 
-      <select data-slot="${m}">
-        <option value="">— Выбрать рецепт —</option>
+      <select data-add-slot="${m}">
+        <option value="">— Добавить блюдо —</option>
         ${options}
       </select>
 
-      <button class="button-secondary save-small" data-save-slot="${m}" title="Сохранить">✓</button>
-    </div>`
+      <button class="save-small" data-add-button="${m}" title="Добавить">+</button>
+    </div>`;
   }).join('');
 
   document.querySelectorAll('[data-recipe-toggle]').forEach(button=>{
@@ -747,67 +761,70 @@ async function renderSlots(){
       openRecipeMeal=openRecipeMeal===button.dataset.recipeToggle
         ?null
         :button.dataset.recipeToggle;
-      renderSlots()
-    }
+      renderSlots();
+    };
   });
 
-  document.querySelectorAll('[data-slot]').forEach(select=>{
-    select.onchange=()=>{
-      const button=document.querySelector(
-        `[data-save-slot="${select.dataset.slot}"]`
-      );
-      button.classList.toggle(
-        'is-dirty',
-        select.value!==planItems.find(x=>
-          x.day_date===dateAt(selectedDay)&&x.meal_type===select.dataset.slot
-        )?.recipe_id
-      )
-    }
+  document.querySelectorAll('[data-add-button]').forEach(button=>{
+    button.onclick=()=>addSlot(button.dataset.addButton);
   });
 
-  document.querySelectorAll('[data-save-slot]').forEach(b=>{
-    b.onclick=()=>saveSlot(b.dataset.saveSlot)
-  })
+  document.querySelectorAll('[data-remove-item]').forEach(button=>{
+    button.onclick=()=>removeSlot(button.dataset.removeItem);
+  });
 }
 
-async function saveSlot(meal){
-  const recipeId=document.querySelector(`[data-slot="${meal}"]`).value;
-  const old=planItems.find(x=>
+async function addSlot(meal){
+  const select=document.querySelector(`[data-add-slot="${meal}"]`);
+  const recipeId=select.value;
+
+  if(!recipeId){
+    msg('menuMessage','Сначала выбери блюдо.','error');
+    return;
+  }
+
+  const currentItems=planItems.filter(x=>
     x.day_date===dateAt(selectedDay)&&x.meal_type===meal
   );
 
-  if(!recipeId&&old){
-    const {error}=await sb.from('meal_plan_items').delete().eq('id',old.id);
-    if(error){
-      msg('menuMessage',error.message,'error');
-      return
-    }
-  }else if(recipeId&&old){
-    const {error}=await sb.from('meal_plan_items')
-      .update({recipe_id:recipeId})
-      .eq('id',old.id);
-    if(error){
-      msg('menuMessage',error.message,'error');
-      return
-    }
-  }else if(recipeId){
-    const {error}=await sb.from('meal_plan_items').insert({
-      meal_plan_id:plan.id,
-      recipe_id:recipeId,
-      day_date:dateAt(selectedDay),
-      meal_type:meal
-    });
-    if(error){
-      msg('menuMessage',error.message,'error');
-      return
-    }
+  const {error}=await sb.from('meal_plan_items').insert({
+    meal_plan_id:plan.id,
+    recipe_id:recipeId,
+    day_date:dateAt(selectedDay),
+    meal_type:meal,
+    sort_order:currentItems.length
+  });
+
+  if(error){
+    msg('menuMessage','Не удалось добавить блюдо: '+error.message,'error');
+    return;
   }
 
   await loadPlan();
   renderSlots();
   renderShopping();
-  msg('menuMessage','Сохранено в облаке.','success')
+  msg('menuMessage','Блюдо добавлено.','success');
 }
+
+async function removeSlot(id){
+  if(!confirm('Убрать это блюдо из меню?'))return;
+
+  const {error}=await sb.from('meal_plan_items')
+    .delete()
+    .eq('id',id);
+
+  if(error){
+    msg('menuMessage',error.message,'error');
+    return;
+  }
+
+  openRecipeMeal=null;
+  await loadPlan();
+  renderSlots();
+  renderShopping();
+  msg('menuMessage','Блюдо убрано из меню.','success');
+}
+
 
 function esc(s=''){
   return String(s).replace(/[&<>"']/g,c=>({
