@@ -744,6 +744,7 @@ async function renderSlots(){
           const recipe=item.recipes;
           const photo=recipe?.photo_url;
           const ingredients=ingredientsByRecipe[item.recipe_id]||[];
+          const portions=Number(item.servings)||1;
           const isOpen=openRecipeMeal===item.id;
           const instructions=recipe?.instructions?.trim()
             ||'Для этого рецепта пока не добавлен текст приготовления.';
@@ -757,9 +758,19 @@ async function renderSlots(){
                 <span class="meal-recipe-title">${esc(recipe?.name||'Блюдо')}</span>
               </button>
 
-              <button class="button-danger save-small"
-                data-remove-item="${item.id}"
-                title="Убрать из меню">×</button>
+              <input
+  type="number"
+  min="1"
+  max="99"
+  value="${portions}"
+  data-portions="${item.id}"
+  title="Сколько порций готовим"
+  style="width:52px;padding:6px;border:1px solid #d8dfd3;border-radius:8px;background:#fffdf8;color:#405343;text-align:center"
+>
+
+<button class="button-danger save-small"
+  data-remove-item="${item.id}"
+  title="Убрать из меню">×</button>
             </div>
 
             ${ingredients.length?`
@@ -811,6 +822,28 @@ async function renderSlots(){
   document.querySelectorAll('[data-remove-item]').forEach(button=>{
     button.onclick=()=>removeSlot(button.dataset.removeItem);
   });
+  document.querySelectorAll('[data-portions]').forEach(input=>{
+  input.onchange=async()=>{
+    const id=input.dataset.portions;
+    const portions=Math.max(1,Math.min(99,parseInt(input.value,10)||1));
+
+    input.value=portions;
+
+    const {error}=await sb.from('meal_plan_items')
+      .update({servings:portions})
+      .eq('id',id);
+
+    if(error){
+      msg('menuMessage','Не удалось сохранить количество порций: '+error.message,'error');
+      return;
+    }
+
+    const item=planItems.find(x=>String(x.id)===String(id));
+    if(item)item.servings=portions;
+
+    renderShopping();
+  };
+});
 }
 
 async function addSlot(meal){
@@ -831,7 +864,8 @@ async function addSlot(meal){
     recipe_id:recipeId,
     day_date:dateAt(selectedDay),
     meal_type:meal,
-    sort_order:currentItems.length
+servings:(meal==='Обед'||meal==='Ужин')?2:1,
+sort_order:currentItems.length
   });
 
   if(error){
@@ -1293,7 +1327,13 @@ async function renderShopping(){
   }
 
   const counts={};
-  for(const id of ids)counts[id]=(counts[id]||0)+1;
+
+for(const item of planItems){
+  const id=item.recipe_id;
+  const portions=Number(item.servings)||1;
+
+  counts[id]=(counts[id]||0)+portions;
+}
 
   const {data,error}=await sb.from('recipe_ingredients')
     .select('*')
