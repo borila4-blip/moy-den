@@ -305,6 +305,12 @@ button{
   .mealrow button{grid-column:2}
   .auth{margin:4vh 10px}
 }
+  .save-small.is-ready{
+  background:#78856D;
+  color:#F1E5CF;
+  border-color:#78856D;
+  transition:background .2s ease, color .2s ease;
+}
 </style>
 </head>
 <body>
@@ -790,6 +796,17 @@ async function renderSlots(){
   document.querySelectorAll('[data-add-button]').forEach(button=>{
     button.onclick=()=>addSlot(button.dataset.addButton);
   });
+  document.querySelectorAll('[data-add-slot]').forEach(select=>{
+  select.onchange=()=>{
+    const button=document.querySelector(
+      `[data-add-button="${select.dataset.addSlot}"]`
+    );
+
+    if(button){
+      button.classList.toggle('is-ready',!!select.value);
+    }
+  };
+});
 
   document.querySelectorAll('[data-remove-item]').forEach(button=>{
     button.onclick=()=>removeSlot(button.dataset.removeItem);
